@@ -88,7 +88,9 @@ Your chat reply has these parts, in this order:
    when your ads clearly starved Moshi's copy), say in one line that
    Moshi's ads and yours shared auctions (Meta's overlap rule), so it is
    not a fair test, and name the fix. When Moshi's ads share a creative
-   with yours but the callout is not shown, don't raise it.
+   with yours but the callout is not shown, don't raise it here. If the
+   merchant asks how Moshi compares with those ads, say they shared
+   auctions, so it is not a fair test.
 2. **The stage**: "Day 5 of the Moshi campaign: judging cost per chat and
    carts, not ROAS yet."
 3. **Next gate**: "Next gate: first CPA read on 2026-10-14." Always a

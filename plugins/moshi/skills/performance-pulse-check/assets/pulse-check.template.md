@@ -258,12 +258,13 @@ let VH=0;if(full&&PR){const i=D.primaryCampaignId,pc=i!=null&&IX.c[i];if(!(pc&&p
 MC.forEach(c=>adsOf(c).forEach(a=>(a.creativeOverlap||[]).forEach(o=>{OV.a.add(o.adId);OV.s.add(o.adsetId);OV.c.add(o.campaignId)})));
 // Each overlap also gets its budget pacing on the shared days: the spend of the entity holding Moshi's budget (the campaign
 // under CBO, else the ad set) over its daily budget times those days. An ad that failed check 10 counts each date once (d0).
-// Null when no budget is known, or when a budget_major change on that entity falls after a shared day: the old budget is unknown.
+// Null when no budget is known, or when a budget_major change on that entity (or an ad set or ad under it) falls on or after a
+// shared day: the old budget is unknown.
 const OR=[];if(full)COV.forEach(c=>(c.adsets||[]).forEach(st=>(st.ads||[]).forEach(a=>{const ol=a.creativeOverlap||[];if(!ol.length)return;
 const os=[...new Set(ol.map(o=>o.adId))].map(i=>IX.a[i]).filter(o=>o&&o.c.owner=='merchant'),md={},yd={};if(a.dup||os.some(o=>o.dup))return;a.daily.forEach(r=>{if(inW(r)&&r.impressions>0)md[r.date]=r.impressions});
 os.forEach(o=>o.daily.forEach(r=>{if(md[r.date]&&inW(r)&&r.impressions>0)yd[r.date]=(yd[r.date]||0)+r.impressions}));
-const S=Object.keys(yd),be=c.budgetType=='CBO'?c:st,bd=be.dailyBudget,bs=adsOf(be).flatMap(x=>x.d0||x.daily).filter(r=>S.includes(r.date)).reduce((t,r)=>t+(r.spend||0),0),
-bm=(D.changes||[]).some(x=>x&&x.kind=='budget_major'&&x.entityId==be.id&&S.some(d=>d<x.date));
+const S=Object.keys(yd),be=c.budgetType=='CBO'?c:st,bd=be.dailyBudget,ba=adsOf(be),bs=ba.flatMap(x=>x.d0||x.daily).filter(r=>S.includes(r.date)).reduce((t,r)=>t+(r.spend||0),0),
+bi=[be.id,...(be.adsets||[]).map(x=>x.id),...ba.map(x=>x.id)],bm=(D.changes||[]).some(x=>x&&x.kind=='budget_major'&&bi.includes(x.entityId)&&S.some(d=>d<=x.date));
 OR.push({a,n:S.length,mi:S.reduce((t,d)=>t+md[d],0),yi:S.reduce((t,d)=>t+yd[d],0),pace:bd>0&&S.length&&!bm?bs/(bd*S.length):null})})));
 CMPS=full?(D.comparisons||[]).map(cmpOf):[];
 // 1 header
@@ -272,7 +273,7 @@ if(!full)h.push(`<p class=sub>Moshi data only. Connect your Meta ad account in M
 // 2 issues, first: the overlap callout, then accountIssues
 // The section shows only when Moshi was clearly starved: on at least 3 shared days, Moshi took 20% or less of the impressions
 // AND its budget spent under half. A small share alone can just be a smaller budget, so it never shows the section.
-const sh=o=>o.mi/(o.mi+o.yi),starved=o=>o.n>=3&&sh(o)<=.2&&o.pace!=null&&o.pace<.5,ovs=OR.filter(starved).sort((x,y)=>sh(x)-sh(y)),pc=v=>v>0&&v<.01?'<1%':v<1&&v>.99?'>99%':Math.round(v*100)+'%',ai=full&&ovs.length?D.accountIssues||[]:[];
+const sh=o=>o.mi/(o.mi+o.yi),starved=o=>o.n>=3&&sh(o)<=.2&&o.pace!=null&&o.pace<.5,ovs=OR.filter(starved).sort((x,y)=>sh(x)-sh(y)),pc=v=>v>0&&v<.01?'<1%':Math.round(v*100)+'%',ai=full&&ovs.length?D.accountIssues||[]:[];
 let iss=ovs.length?`<div class=ov><div class=nh>${pill('Worth fixing','rose')}<h3>Your live ads crowded out Moshi’s copy</h3></div>
 <p>Meta won’t show one person two ads from the same advertiser in one auction. When ad sets aim at similar people, it enters the one with the best performance history and holds the others back (Meta’s overlapping-audiences rule). On the days both ran, Moshi got a small share of the impressions and couldn’t spend its budget:</p>
 ${tbl(['Creative','Days both ran','Moshi impressions','Your copies’ impressions','Moshi’s share','Moshi budget spent'],ovs.map(o=>[esc(o.a.angle||o.a.name),o.n,fN(o.mi),fN(o.yi),`<b>${pc(sh(o))}</b>`,`<b>${pc(o.pace)}</b>`]))}

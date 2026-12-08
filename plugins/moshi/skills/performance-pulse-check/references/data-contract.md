@@ -203,8 +203,10 @@ and how much of its daily budget Moshi spent on them (the campaign's
 your ads clearly starved Moshi: 3 or more shared days, Moshi's share 20% or
 less, and under half its budget spent. A small share with the budget spent
 is just a smaller budget, so it shows nothing. With no budget it shows
-nothing. A `budget_major` change on that campaign or ad set after a shared
-day also shows nothing: the template knows only today's budget. It needs the listed ads' `daily` rows, which T6 reads. If you cite
+nothing. A `budget_major` change on or after a shared day, filed on that
+campaign or ad set or on an ad set or ad under it, also shows nothing: the
+template knows only today's budget. A `budget_minor` change (20% or less)
+does not. It needs the listed ads' `daily` rows, which T6 reads. If you cite
 a share in the chat reply, count it the same way: impressions on the days
 both delivered, never over the whole window.
 

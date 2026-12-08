@@ -1,4 +1,4 @@
-// Positive test: Moshi’s share never rounds up to 100% while your copies had impressions: base.data.js plus the lines under "// change".
+// Positive test: a high Moshi share is never starvation, so the overlap callout stays hidden: base.data.js plus the lines under "// change".
 // The helpers sit inside a function so their names do not clash with the template's globals.
 const DATA = (() => {
 const R = (s, n, f) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(s) + i * 864e5).toISOString().slice(0, 10),

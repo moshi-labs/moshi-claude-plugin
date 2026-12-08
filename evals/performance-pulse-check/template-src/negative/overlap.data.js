@@ -1,4 +1,4 @@
-// Positive test: the overlap callout, the Same ads cards for the clone sources and an ad set comparison inside an old campaign: base.data.js plus the lines under "// change".
+// Positive test: shared creative alone shows no overlap callout (Moshi spent its budget), the Same ads cards for the clone sources and an ad set comparison inside an old campaign: base.data.js plus the lines under "// change".
 // The helpers sit inside a function so their names do not clash with the template's globals.
 const DATA = (() => {
 const R = (s, n, f) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(s) + i * 864e5).toISOString().slice(0, 10),
