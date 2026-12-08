@@ -1,4 +1,4 @@
-// A learning reset after the last delivery day does not restart a stopped clock: stopped.data.js plus the last line.
+// A learning reset after the last delivery day does not restart a stopped clock, and one before it still does: stopped.data.js plus the last lines.
 // The helpers sit inside a function so their names do not clash with the template's globals.
 const DATA = (() => {
 const R = (s, n, f) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(s) + i * 864e5).toISOString().slice(0, 10),
@@ -22,7 +22,11 @@ const D = {
 };
   // change
   D.campaigns[0].adsets[0].ads[0].daily = D.campaigns[0].adsets[0].ads[0].daily.slice(0, 8);
+  // Your top ad (T3) delivers through today, so the newest row in DATA is today's.
+  D.campaigns.push(camp("yt", "merchant", "sales", "2026-03-01", [R("2026-09-07", 30)], { adsPulled: "top" }));
   D.comparisons = []; D.verdict = { headline: "Moshi ran {c:cm1.age}; Moshi is on {m:age}.", body: "" };
-  D.changes.push({ date: "2026-10-02", what: "Budget up 50%", kind: "budget_major", source: "meta", entityId: "cm1" });
+  D.changes.push({ date: "2026-10-02", what: "Budget up 50%", kind: "budget_major", source: "meta", entityId: "cm1" },
+    { date: "2026-09-25", what: "Meta restarted learning after a significant edit", kind: "significant_edit", source: "meta", entityId: "cm1_s" });
+  D.verdict.headline = "Moshi ran {c:cm1.age}.";
   return D;
 })();

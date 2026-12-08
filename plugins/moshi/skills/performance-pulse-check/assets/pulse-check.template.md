@@ -126,15 +126,17 @@ const first=e=>{const c=camp(e),s=e.startTime||c.startTime,r=adsOf(e).map(a=>a.r
 const camp=e=>e.c||e;
 // The latest learning reset after day 1. An ad set: its lastLearningReset, or a significant Meta change on it, its campaign or its ads.
 // A campaign: the latest of its ad sets' resets, or a significant Meta change on the campaign.
-function resetOf(e){const f=first(e),ids=e.adsets?[e.id]:[e.id,e.c.id,...e.ads.map(a=>a.id)];let r=e.adsets?e.adsets.map(resetOf).filter(Boolean).sort().pop():e.lastLearningReset;
-D.changes.forEach(x=>{if(x.source=='meta'&&RK.includes(x.kind)&&ids.includes(x.entityId)&&(!r||x.date>r))r=x.date});return f&&r&&r>f?r:null}
+// cap: a stopped clock takes only the resets on or before its last delivery day.
+function resetOf(e,cap){const f=first(e),ids=e.adsets?[e.id]:[e.id,e.c.id,...e.ads.map(a=>a.id)],k=d=>d&&!(cap&&d>cap)?d:null;let r=e.adsets?e.adsets.map(s=>resetOf(s,cap)).filter(Boolean).sort().pop():k(e.lastLearningReset);
+D.changes.forEach(x=>{if(x.source=='meta'&&RK.includes(x.kind)&&ids.includes(x.entityId)&&k(x.date)&&(!r||x.date>r))r=x.date});return f&&r&&r>f?r:null}
 // The clock: d is the last reset, or day 1 (f). Age, stage and gates count to today (asOf), even when the window ends earlier:
-// a gate is a date ahead of the reader. Only delivery days count: when a Moshi entity's last row with impressions (l) is 2+ days
-// before today, it stopped, so its age ends at l, it has no next gate, and a reset after l is ignored. Only Moshi's rows (T2) run
-// to today; your launches' rows stop at day 14 (T5), so they never stop the clock. An ad that failed check 10 counts each date
-// once (d0). upTo: the earlier of the stop day and T.
-const lastDel=es=>(x=>x&&dd(AO||REF,x)>=2?x:null)(es.flatMap(adsOf).flatMap(a=>a.d0||a.daily||[]).filter(r=>r.impressions>0).map(r=>r.date).sort().pop()),upTo=(s,T)=>s.l&&s.l<T?s.l:T;
-const clk=e=>{const f=first(e),l=camp(e).owner=='moshi'?lastDel([e]):null,r=resetOf(e);return f?{d:r&&!(l&&r>l)?r:f,f,l}:null};
+// a gate is a date ahead of the reader. A stopped clock ends at its last delivery: when a Moshi entity's last row with impressions
+// (l) is 2+ days before the newest row in DATA (FR, so a sync lag stops nothing), it stopped, so its age ends at l, it has no next
+// gate, and a reset after l is ignored. Only Moshi's rows (T2) run to today; your launches' rows stop at day 14 (T5), so they never
+// stop the clock. An ad that failed check 10 counts each date once (d0). upTo: the earlier of the stop day and T.
+let FR;const fresh=()=>FR===undefined?(FR=D.campaigns.flatMap(adsOf).flatMap(a=>a.d0||a.daily||[]).map(r=>r.date).filter(d=>!AO||d<=AO).sort().pop()||null):FR;
+const lastDel=es=>(x=>x&&fresh()&&dd(fresh(),x)>=2?x:null)(es.flatMap(adsOf).flatMap(a=>a.d0||a.daily||[]).filter(r=>r.impressions>0).map(r=>r.date).sort().pop()),upTo=(s,T)=>s.l&&s.l<T?s.l:T;
+const clk=e=>{const f=first(e),l=camp(e).owner=='moshi'?lastDel([e]):null;return f?{d:resetOf(e,l)||f,f,l}:null};
 function stg(s){if(!s||!REF)return null;const age=Math.max(1,dd(s.l||AO||REF,s.d)+1),g=s.l?null:GATES.find(x=>x>age)??null;return{age,s,i:age<4?0:age<8?1:age<15?2:age<31?3:4,g,gd:g?addD(s.d,g-1):null}}
 const stage=e=>stg(clk(e));
 function gateTxt(g,c){return g==4?'cost per chat and first carts':g==8?(c.objective=='sales'?'first fair CPA and ROAS read':c.objective=='engagement'?'first fair cost-per-chat read':'first fair cost read'):g==15?'fatigue and frequency read':g==31?'full verdict: scale, iterate or cut':'full verdict window'}
@@ -186,7 +188,7 @@ const pill=(t,c='')=>`<span class="pill ${c}">${esc(t)}</span>`,oN=o=>o=='engage
 const bud=e=>e.adsets?e.budgetType=='CBO'?e.dailyBudget:(a=>a.length?a.reduce((x,y)=>x+y,0):null)(e.adsets.map(s=>s.dailyBudget).filter(v=>v!=null)):e.dailyBudget??null;
 const nA=s=>s.adCount??s.ads.length,nAds=c=>c.adsets.reduce((n,s)=>n+nA(s),0),mStage=()=>D.moshi&&D.moshi.firstLaunch?stg({d:D.moshi.firstLaunch,f:D.moshi.firstLaunch,l:lastDel(MC)}):null;
 // The earliest next gate among the Moshi campaigns the report covers, each on its own reset clock; from firstLaunch when none has a stage.
-const mGate=()=>{const ss=COV.map(stage).filter(Boolean);return ss.length?ss.filter(g=>g.g).sort((a,b)=>a.gd<b.gd?-1:1)[0]||ss[0]:mStage()};
+const mGate=()=>{const ss=COV.map(stage).filter(Boolean);return ss.length?ss.filter(g=>g.g).sort((a,b)=>a.gd<b.gd?-1:1)[0]||ss.find(g=>!g.s.l)||ss[0]:mStage()};
 // adsPulled: "all", "top" (only some ads) or "none". A campaign without it: "all" for Moshi, "top" with ads, else "none".
 // An ad set without it takes its campaign's "all" or "none"; under a "top" campaign, "top" with ads, else "none".
 const pulled=e=>e.adsets?(e.adsPulled??(e.owner=='moshi'?'all':adsOf(e).length?'top':'none')):(e.adsPulled??(x=>x!='top'?x:e.ads.length?'top':'none')(pulled(e.c))),part=e=>pulled(e)=='top';
@@ -322,12 +324,12 @@ const track=([n,g,c])=>{const t=pos(g.age),j=Math.floor(t),a=t/5,rs=g.s.f!=g.s.d
 <div class=sgs>${STG.map((_,k)=>`<div class="sg${k<=j?' on':''}">${k<=j?cv(seg(t,k),12,''):''}</div>`).join('')}</div>
 <div class=gl>${STG.map(([nm],k)=>{const d=(k?'':rs?'reset ':'')+fD(k?addD(g.s.d,SB[k]-1):g.s.d).replace(' ','&nbsp;');return`<div${!k&&rs?' class=rs':''}>${SB[k]==g.g?`<b>${d}</b>`:d}<br><span${k==g.i?' class=cur':''}>${nm}</span></div>`}).join('')}</div>
 <p class=sub>${rs?`Clock restarted ${fD(g.s.d)} after a learning reset. `:''}${g.s.l?`Stopped after <b>${fD(g.s.l)}</b>: ${g.age} day${s1(g.age)} of delivery.`:g.g?`Next gate: day ${g.g} on <b>${fD(g.gd)}</b>, ${gateTxt(g.g,c)}.`:'Full verdict window.'}${vf.length&&!g.s.l&&c.objective!='other'?` ${esc(vf[0][0].name)}: ${vf[0][1]} of ~50 ${c.objective=='engagement'?'conversations':'purchases'} in 7 days, so cost reads stay directional.`:''}</p></div></div>`};
-h.push(sec('Where each campaign stands','Days it delivered, since launch. Each stage allows the next fair read.',st.map(track).join('')))}
+h.push(sec('Where each campaign stands','Days since launch, to today or the last delivery. Each stage allows the next fair read.',st.map(track).join('')))}
 // 7 tiles. A Moshi ad with duplicate rows hides the Meta numbers.
 const SA=dM?{}:agg(rowsOf(MC.filter(c=>c.objective=='sales')).filter(inW),0);let cpc=null,attr='';try{cpc=cpChat()}catch(e){}
 const tile=(l,v,s)=>`<div class="card tile"><div class=tl>${l}</div><div class=tv>${v}</div>${s?`<div class=ts>${s}</div>`:''}</div>`;
 // The window's ROAS is too early to judge when no Sales campaign had reached day 8 by the window's last day.
-const SG=MC.filter(c=>c.objective=='sales').map(stage),early=SG.length&&SG.every(g=>!g||addD(g.s.d,7)>upTo(g.s,REF)),r8=SG.filter(Boolean).map(g=>addD(g.s.d,7)).sort()[0];
+const SG=MC.filter(c=>c.objective=='sales').map(stage),early=SG.length&&SG.every(g=>!g||addD(g.s.d,7)>upTo(g.s,REF)),r8=SG.filter(g=>g&&!g.s.l).map(g=>addD(g.s.d,7)).sort()[0],sx=SG.length&&SG.every(g=>g&&g.s.l&&addD(g.s.d,7)>g.s.l);
 // The window of Meta's purchases in the funnel: the Moshi ad sets that delivered in the window (lab keeps those with purchases).
 if(full&&!dM)try{attr=lab(MC.flatMap(c=>c.adsets).filter(s=>rowsOf([s]).some(inW)))}catch(e){bad(...e);attr=null}
 h.push(`<div class=tiles>${tile('Spend',fM(full?MA.spend:m.spend),full?'Moshi campaigns, Meta':'Moshi-managed')}${full?tile('CTR',fP(MA.ctr),'link clicks ÷ impressions'):''}${tile('Cost per ad chat',fM(cpc),full&&CA.conversations?`Meta’s count: ${fN(CA.conversations)} chats started${CC.length<MC.length?', on the campaigns that start chats':''}`:'Moshi’s count of chats from ads'+(ml&&', '+ml))}${tile('Chats',fN(m.chats),[ok(m.chatsFromAds)&&fN(m.chatsFromAds)+' from ads',ml].filter(Boolean).join(', '))}${tile('Contacts captured',fN(m.contactsCaptured),'emails and phones'+(ml&&', '+ml))}</div>`);
@@ -343,8 +345,8 @@ for(const c of MC){
  const goals=unique(sets.map(s=>s.optimizationGoal?String(s.optimizationGoal).toLowerCase().replaceAll('_',' '):'goal not reported'));
  let windowLabel;
  try{windowLabel=lab(sets)}catch(error){bad(...error);continue}
- const g=stage(c),early=!g||addD(g.s.d,7)>upTo(g.s,REF);
- const judgment=[c.objective=='engagement'?'judged on cost per conversation':c.objective!='sales'?'no CPA or ROAS verdict':early?'':'Sales campaign',early?'too early to judge':''].filter(Boolean).join(' · ');
+ const g=stage(c),early=!g||addD(g.s.d,7)>upTo(g.s,REF),st8=g&&g.s.l&&addD(g.s.d,7)>g.s.l,ov=c.objective!='sales'&&c.objective!='engagement';
+ const judgment=[c.objective=='engagement'?'judged on cost per conversation':ov?'no CPA or ROAS verdict':early?'':'Sales campaign',early&&!ov?st8?'stopped before day 8, no fair read':'too early to judge':''].filter(Boolean).join(' · ');
  rows.push(tile(esc(c.name),fN(metrics.purchases)+' purchases',esc(goals)+' · '+esc(windowLabel)+' · '+judgment+' · '+fM(metrics.cpa)+' CPA · '+fmt('roas',metrics.roas)+' ROAS'));
 }
 if(rows.length)h.push(sec('Meta pixel purchases',wd(W),rows.join('')));
@@ -365,13 +367,13 @@ return`<div class="card adc">${t?`<img src="${esc(t)}" alt loading=lazy>`:''}<h3
 // metaWindow (metaSpend, metaPurchases, metaPurchaseValue, on every campaign or the part is left out): chat order size against your
 // other campaigns (day 8+), and Moshi's share of your spend.
 if(ok(m.chats)&&m.chats>0){const fq=v=>Math.min(1,v/m.chats),mb=full&&attr!=null&&!dM&&ok(MA.purchases),cr=CA.linkClicks>0?CA.conversations/CA.linkClicks:null;
-const pp=m.provenOrders>0,pin=mb&&pp&&!ml,pv=`${fN(m.provenOrders)} order${s1(m.provenOrders)} (${fM(m.provenRevenue)})`,pn=pin?` Purchases: Meta credits ${fN(MA.purchases)}; darker: the ${pv} matched to a chat; they may overlap, so they’re never added`:mb&&pp?` The Purchases bar is Meta’s count only, because Moshi’s count of orders matched to a chat (${fN(m.provenOrders)}, ${fM(m.provenRevenue)}) covers other dates`:mb&&m.provenOrders===0?` Purchases: Meta credits ${fN(MA.purchases)}; none matched to a chat`:ok(m.provenOrders)&&!mb?' Purchases are matched to a chat thread, so they’re a floor':'';
+const pp=m.provenOrders>0,pin=mb&&pp&&!ml,pv=`${fN(m.provenOrders)} order${s1(m.provenOrders)} (${fM(m.provenRevenue)})`,pn=pin?` Purchases: Meta credits ${fN(MA.purchases)}; darker: the ${pv} matched to a chat; they may overlap, so they’re never added`:mb&&ml&&ok(m.provenOrders)?` The Purchases bar is Meta’s count only, because Moshi’s count of orders matched to a chat (${fN(m.provenOrders)}, ${fM(m.provenRevenue)}) covers other dates`:mb&&m.provenOrders===0?` Purchases: Meta credits ${fN(MA.purchases)}; none matched to a chat`:ok(m.provenOrders)&&!mb?' Purchases are matched to a chat thread, so they’re a floor':'';
 const sm=(cs,k)=>cs.reduce((t,c)=>t+c[k],0),hv=k=>D.campaigns.every(c=>ok(c[k])),g8=PR&&(g=>g&&g.age>=8)(stage(PR)),mwd=wd(D.metaWindow||{});
 const oP=hv('metaPurchases')&&hv('metaPurchaseValue')?sm(YC,'metaPurchases'):0,oA=oP>0?sm(YC,'metaPurchaseValue')/oP:null,cA=m.provenOrders>0&&ok(m.provenRevenue)?m.provenRevenue/m.provenOrders:null,mx=Math.max(cA,oA);
 const Ms=sm(MC,'metaSpend'),Os=sm(YC,'metaSpend'),sp=Ms/(Ms+Os),mR=MC.every(c=>c.objective=='sales')&&g8&&hv('metaPurchaseValue')?sm(MC,'metaPurchaseValue')/Ms:null,oR=hv('metaPurchaseValue')?sm(YC,'metaPurchaseValue')/Os:null;
 h.push(sec('From conversation to purchase','Moshi’s chat funnel, then purchases.',`${cr!=null?`<div class=cvr><b>${Math.round(cr*100)}%</b><div><h3>Conversation rate</h3><small>Link clicks on Moshi’s chat ads that started a conversation: ${fN(CA.conversations)} of ${fN(CA.linkClicks)}, Meta’s count</small></div></div>`:''}
 <div style="display:grid;gap:8px">${[['Had a conversation',m.chats],['Viewed a product',m.productViews],['Reached cart',m.carts],['Reached checkout',m.checkouts]].filter(r=>ok(r[1])).map(([l,v])=>barRow(l,fN(v),fq(v),'p',` <small>${Math.round(v/m.chats*100)}%</small>`)).join('')}${mb?barRow('Purchases',`${fN(MA.purchases)} <small>${fM(MA.purchaseValue)}</small>`,fq(Math.max(MA.purchases,pin?m.provenOrders:0)),'a','',0,pin?fq(m.provenOrders):0):ok(m.provenOrders)?barRow('Purchases',fN(m.provenOrders),fq(m.provenOrders),'p',` <small>${fM(m.provenRevenue)}</small>`):''}</div>
-<p class=sub>Moshi’s own count, ${wd(MW)}.${(n=>n&&n+'.')(pn+(m.closerRecoveries>0?`${pn?';':''} Closer recoveries: ${fN(m.closerRecoveries)}, ${fM(m.closerRevenue)}`:''))}${mb?` Meta’s count${ml&&', '+wd(W)+','} is its pixel estimate for Moshi’s campaigns${attr?` (${esc(attr)})`:''}${MC.some(c=>c.objective=='sales')?`, ${fmt('roas',SA.roas)} ROAS on the Sales campaigns${early?`, too early to judge${r8>AO?', first read '+fD(r8):''}`:''}`:''}.${recent?' Meta may still add purchases to recent days.':''}`:''}</p>
+<p class=sub>Moshi’s own count, ${wd(MW)}.${(n=>n&&n+'.')(pn+(m.closerRecoveries>0?`${pn?';':''} Closer recoveries: ${fN(m.closerRecoveries)}, ${fM(m.closerRevenue)}`:''))}${mb?` Meta’s count${ml&&', '+wd(W)+','} is its pixel estimate for Moshi’s campaigns${attr?` (${esc(attr)})`:''}${MC.some(c=>c.objective=='sales')?`, ${fmt('roas',SA.roas)} ROAS on the Sales campaigns${early?sx?', stopped before day 8, so no fair read':`, too early to judge${r8>AO?', first read '+fD(r8):''}`:''}`:''}.${recent?' Meta may still add purchases to recent days.':''}`:''}</p>
 ${ok(m.delayedOrders)?`<p class=sub><b class=num>${fN(m.delayedOrders)}</b> proven orders came 1+ days after the chat.</p>`:''}
 ${full&&g8&&oA&&cA?(d=>`<div class=cmp><h3>Chat orders are <span class=hl>${d?Math.abs(d)+'% '+(d>0?'bigger':'smaller'):'about the same size'}</span></h3>${barRow(`<span class=hl>Moshi chat orders</span> <small>· ${fN(m.provenOrders)} order${s1(m.provenOrders)}</small>`,fM(cA),cA/mx,'p')}${barRow(`Your other ads <small>· ${fN(oP)} order${s1(oP)}</small>`,fM(oA),oA/mx,'g')}<p class=sub>Average order value. Moshi: orders matched to a chat, ${wd(MW)}. Your other ads: Meta-credited purchases on your campaigns, ${mwd}, each ad set’s own attribution window.</p></div>`)(Math.round((cA/oA-1)*100)):''}
 ${full&&hv('metaSpend')&&Ms>0&&Os>0?`<div class=cmp><h3>Moshi is <span class=hl>${sp<.001?'&lt;0.1':sp<.1?(sp*100).toFixed(1):Math.round(sp*100)}%</span> of your ad spend</h3>${barRow('<span class=hl>Moshi</span>'+(mR!=null?` <small>· ${fmt('roas',mR)} ROAS</small>`:''),fM(Ms),sp,'p')}${barRow('Your other campaigns'+(oR!=null?` <small>· ${fmt('roas',oR)} ROAS</small>`:''),fM(Os),1-sp,'g')}<p class=sub>${mwd}, Meta’s numbers.${oR!=null?' ROAS is Meta-credited purchase value ÷ spend, each ad set’s own attribution window.':''}</p></div>`:''}`))}
