@@ -486,8 +486,10 @@ a check fails:
    `adsets[].lastLearningReset`, `changes[].date`, `daily[].date`) is not
    a `YYYY-MM-DD` date, or a `{m:…}` age or `firstLaunch` token needs the
    invalid `firstLaunch`.
-9. A token has no value: a numeric metric that is null or not finite, or
-   a null `{m:firstLaunch}`. Dates and text never fail this check.
+9. A token has no value: a numeric metric that is null or not finite, a
+   null `{m:firstLaunch}`, or a `nextGate` or `nextGateDate` token for a
+   Moshi clock that stopped (`stage-gates.md`). Other dates and text never
+   fail this check.
 10. An ad has two `daily[]` rows for one date. The template drops that
    ad's rows and marks the ad, its ad set and its campaign. It hides every
    metric token on them, every comparison with that campaign on either

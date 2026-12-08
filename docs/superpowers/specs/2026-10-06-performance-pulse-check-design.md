@@ -51,9 +51,11 @@ Reference report: an internal Moshi day-one results report (Oct 2026)
 > report, and `accountIssues` print only beside that callout; otherwise
 > the reply carries them.
 >
-> **Update 2026-12-08 (plugin 0.16.0).** Ages count only delivery days: an
-> entity 2+ days past its last delivery stops its clock there ("Stopped
-> Sep 29 · day 8") and has no next gate or volume-floor note. The funnel
+> **Update 2026-12-08 (plugin 0.16.0).** Ages count only delivery days: a
+> Moshi campaign or ad set 2+ days past its last delivery stops its clock
+> there ("Stopped Sep 29 · day 8") and has no next gate or volume-floor
+> note. Its gate tokens fail check 9, and the CPA gates count its delivery
+> days. The funnel
 > shows one Purchases bar: Meta's count, with Moshi's chat-matched orders
 > drawn darker inside it, never added. When Moshi's own counts cover other
 > dates than the window (`moshiWindow`), the bar is Meta's count only.
