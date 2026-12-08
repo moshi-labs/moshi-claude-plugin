@@ -78,7 +78,8 @@ the click rate.
   paused since maps to `"other"` and stays out: in practice these are the
   campaigns still running.
 - **Left out:** your ad sets that run a Moshi ad's creative (part 3:
-  they share auctions with it, and the overlap callout shows them), and an
+  they share auctions with it, and Same ads shows them, plus the overlap
+  callout when Moshi was starved), and an
   ad set whose link clicks T7 could not read. Nothing is left out by its
   name: a campaign called "RTG" can be mostly broad, and the tree carries
   no audience. The report names none of your campaigns here, and your

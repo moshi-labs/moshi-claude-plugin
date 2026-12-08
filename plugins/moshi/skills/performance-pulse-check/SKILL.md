@@ -90,7 +90,7 @@ Your chat reply has these parts, in this order:
    not a fair test, and name the fix. When Moshi's ads share a creative
    with yours but the callout is not shown, don't raise it here. If the
    merchant asks how Moshi compares with those ads, say they shared
-   auctions, so it is not a fair test.
+   auctions, so it is not a fair test, and name the fix.
 2. **The stage**: "Day 5 of the Moshi campaign: judging cost per chat and
    carts, not ROAS yet."
 3. **Next gate**: "Next gate: first CPA read on 2026-10-14." Always a
@@ -149,7 +149,7 @@ Your chat reply has these parts, in this order:
 10. Every tool flag goes in `flags[]`, as `meta-reads.md` says. Account
     issues from the structure read go in `accountIssues[]`, not in
     `flags[]`. The report prints them only beside the overlap callout, so
-    when it is not shown, give each warn issue one line in the reply.
+    when it is not shown, give each issue one line in the reply.
 11. Describe a chat only from its messages. Before you say a shopper is
     waiting, check who sent the last message.
 12. Shoppers' handles and pictures go only in `chatters`: they are the
