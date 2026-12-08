@@ -257,12 +257,14 @@ let VH=0;if(full&&PR){const i=D.primaryCampaignId,pc=i!=null&&IX.c[i];if(!(pc&&p
 // Overlap: a Moshi ad and your ads that share its creative (creativeOverlap), on the days both delivered in the window.
 MC.forEach(c=>adsOf(c).forEach(a=>(a.creativeOverlap||[]).forEach(o=>{OV.a.add(o.adId);OV.s.add(o.adsetId);OV.c.add(o.campaignId)})));
 // Each overlap also gets its budget pacing on the shared days: the spend of the entity holding Moshi's budget (the campaign
-// under CBO, else the ad set) over its daily budget times those days. Null when no budget is known.
+// under CBO, else the ad set) over its daily budget times those days. An ad that failed check 10 counts each date once (d0).
+// Null when no budget is known, or when a budget_major change on that entity falls after a shared day: the old budget is unknown.
 const OR=[];if(full)COV.forEach(c=>(c.adsets||[]).forEach(st=>(st.ads||[]).forEach(a=>{const ol=a.creativeOverlap||[];if(!ol.length)return;
 const os=[...new Set(ol.map(o=>o.adId))].map(i=>IX.a[i]).filter(o=>o&&o.c.owner=='merchant'),md={},yd={};if(a.dup||os.some(o=>o.dup))return;a.daily.forEach(r=>{if(inW(r)&&r.impressions>0)md[r.date]=r.impressions});
 os.forEach(o=>o.daily.forEach(r=>{if(md[r.date]&&inW(r)&&r.impressions>0)yd[r.date]=(yd[r.date]||0)+r.impressions}));
-const S=Object.keys(yd),be=c.budgetType=='CBO'?c:st,bd=be.dailyBudget,bs=adsOf(be).flatMap(x=>x.daily).filter(r=>S.includes(r.date)).reduce((t,r)=>t+(r.spend||0),0);
-OR.push({a,n:S.length,mi:S.reduce((t,d)=>t+md[d],0),yi:S.reduce((t,d)=>t+yd[d],0),pace:bd>0&&S.length?bs/(bd*S.length):null})})));
+const S=Object.keys(yd),be=c.budgetType=='CBO'?c:st,bd=be.dailyBudget,bs=adsOf(be).flatMap(x=>x.d0||x.daily).filter(r=>S.includes(r.date)).reduce((t,r)=>t+(r.spend||0),0),
+bm=(D.changes||[]).some(x=>x&&x.kind=='budget_major'&&x.entityId==be.id&&S.some(d=>d<x.date));
+OR.push({a,n:S.length,mi:S.reduce((t,d)=>t+md[d],0),yi:S.reduce((t,d)=>t+yd[d],0),pace:bd>0&&S.length&&!bm?bs/(bd*S.length):null})})));
 CMPS=full?(D.comparisons||[]).map(cmpOf):[];
 // 1 header
 h.push(`<header class=hd><img src="${LOGO}" alt="Moshi" width=28 height=28><div><div class=mn>${esc((D.merchant||{}).name)}</div><div class=meta>Moshi pulse check${(D.merchant||{}).timezone?'':' · dates in UTC, no timezone reported'}${CUR?'':' · no currency reported'}</div></div><div class=pl>${pill('As of '+fT(D.asOf))}${pill(wd(W)+(W.partial?', so far':''),'acc')}${full?pill('Meta read '+fT(D.metaSyncedAt)):''}</div></header>${wbl}`);

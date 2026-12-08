@@ -50,7 +50,8 @@ const EXPECT = {
   'check12.data.js': ['Check 12: ad set cm1_s has no attributionSetting, so its purchases would show with no window'],
   'check13.data.js': ['Check 13: primaryCampaignId cm2 is not the largest-spend Moshi campaign, cm1'],
   'check13-headline.data.js': ['Check 13: the headline cites cm2 ({c:cm2.costPerConversation}), not the primary campaign cm1'],
-  'overlap.data.js': [], 'overlap-starved.data.js': [],
+  'overlap.data.js': [], 'overlap-starved.data.js': [], 'overlap-budget.data.js': [],
+  'overlap-dup.data.js': ['Check 10: ad cm1_a2 has two rows for 2026-09-22'],
   'primary.data.js': [],
   'attribution.data.js': [],
   'costperchat.data.js': [],
@@ -104,7 +105,8 @@ for (const f of fs.readdirSync(FIXTURES)) if (fs.existsSync(path.join(FIXTURES, 
 // gate does not count. attribution: a purchase token carries its window once per text; null reads as Meta's default. costperchat:
 // Meta's count, and a campaign with one stray chat stays out. dup-overlap and dup-primary: a check 10 row never feeds the callout,
 // Same ads or the primary pick. attribution-mixed: an ad set with no purchases adds no window. overlap-share: a
-// high share is never starvation. overlap-starved: the callout and accountIssues show only when Moshi was starved; Blue (2 days) stays out. messaging: the title over the headline; tiles counted from the rows (a count typed as a string still adds up); every
+// high share is never starvation. overlap-starved: the callout and accountIssues show only when Moshi was starved; Blue (2 days) stays out. overlap-budget: a
+// budget_major change after a shared day hides it. overlap-dup: a check 10 sibling ad still counts in the budget spent. messaging: the title over the headline; tiles counted from the rows (a count typed as a string still adds up); every
 // buyer by followers, 1k+ highlighted; the 1k+ accounts that did not buy with how far they got; a Messenger row by first name and
 // initial; no paper-plane without thread links; the Closer page. funnel: the conversation rate is Meta's chats over link clicks on the
 // campaigns that start chats; order size and Moshi's ROAS wait for day 8 on the reset clock (funnel-early). sameads: the card where
@@ -182,6 +184,7 @@ const RENDERED = {
 // cmp-dup: the failed comparison reports check 10, not check 2. window-rows: $700 would count the Sep 15-21 rows before window.start.
 const RENDERED_NOT = { 'overlap.data.js': ['Things in your account affecting results', 'crowded out'],
   'overlap-share.data.js': ['Things in your account affecting results'], 'overlap-starved.data.js': ['Blue 2'],
+  'overlap-budget.data.js': ['Things in your account affecting results'], 'overlap-dup.data.js': ['crowded out'],
   'moshi-only.data.js': ['Meta pixel purchases',' CPA',' ROAS'], 'check10.data.js': ['1.20%', '$1,800'],
   'cmp-dup.data.js': ['Check 2'], 'check8.data.js': ['Check 9'], 'window-rows.data.js': ['$700'],
   'check11.data.js': ['Your Tan ad clicked at', 'yo set 1.20%'], 'check12.data.js': ['Meta-credited purchases', 'CPA $25.00', 'CPA, first 14 days'],
