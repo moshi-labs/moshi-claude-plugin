@@ -115,8 +115,8 @@ Your chat reply has these parts, in this order:
    to `notMeasurableYet`.
 2. Never hide a number the merchant asked about or can see in Ads
    Manager, including one that hurts Moshi. Show it, then give the context.
-3. Meta purchases and Moshi-proven orders are two separate rows. Never add
-   them.
+3. Meta purchases and Moshi-proven orders are two separate counts. Never
+   add them.
 4. In full mode, show Meta's pixel CPA and ROAS for each completely read
    Moshi campaign with pixel purchases in the report window. Include requested
    merchant rates when the read supports them. Label rates with the reported
