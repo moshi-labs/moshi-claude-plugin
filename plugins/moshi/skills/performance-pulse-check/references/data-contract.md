@@ -257,8 +257,10 @@ Moshi's own funnel for the report window. Every field can be null.
 | `closerRecoveries` | integer | orders recovered by Closer |
 | `closerRevenue` | number | revenue of `closerRecoveries` |
 
-Never add `provenOrders` to Meta `purchases`. The template shows them in
-two separate rows.
+Never add `provenOrders` to Meta `purchases`. The template shows one
+Purchases bar: Meta's count, with the chat-matched orders drawn darker
+inside it when they cover the same dates and are no more than Meta's
+count. Otherwise the note gives Moshi's count beside it.
 
 ## `chatters`
 

@@ -97,7 +97,9 @@ Your chat reply has these parts, in this order:
    calendar date in YYYY-MM-DD form, and always the nearest gate (day 4, 8, 15 or 31), even
    when the merchant asks about a later one: the gate the report prints,
    for the primary campaign and any shown beside it. Name the later gate
-   on its own line after it. A new ad set's own reads go in part 4.
+   on its own line after it. A new ad set's own reads go in part 4. When
+   the report shows the campaign stopped, give no gate: say it stopped on
+   that date after N days.
 4. **What changed and when it shows**, if any change has a readable date
    after today: "Meta restarted learning on Sep 24 after a significant
    edit, so CPA is readable from Oct 1." In a baseline window, start here
