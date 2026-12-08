@@ -17,6 +17,16 @@ question.
 - Moshi publishes ads PAUSED, so `startTime` can come days before the
   first delivery. A campaign paused at creation counts from its first
   delivery, not from its creation.
+- A stopped clock ends at its last delivery. When a Moshi campaign's or
+  ad set's last row with impressions is 2 or more days before today, it
+  stopped: its age ends on that day, it has no next gate, and the report
+  says when it stopped. Moshi's copy is at most about 6 hours old, so a
+  2-day gap is a stop, not a sync lag. A campaign that ran Sep 4 to Sep 14 is day 11 on Oct 14, not
+  day 41. Days paused between two deliveries still count. A learning
+  reset after the stop does not restart it, and one before it still
+  does. A Sales campaign that stopped before day 8 gets no fair CPA or
+  ROAS read. Your own launches' rows end at day 14 (T5), so their clocks
+  never stop.
 - A learning reset restarts the count. The reset date is the ad set's
   `lastSignificantEditAt` (`lastLearningReset` in DATA). Meta logs a
   significant edit for a budget change over 20%, a new ad, or a targeting
@@ -60,6 +70,8 @@ and any campaign shown beside it (`data-contract.md`, `primaryCampaignId`);
 a footnoted campaign's gates do not count. The next gate date is the
 calendar date of the next of these, counted from day 1 or from the last
 reset. Every answer names it: "Next gate: first CPA read on 2026-10-14."
+A stopped clock has no next gate: say the date it stopped and its day
+count instead.
 
 Volume floor: no CPA verdict until the ad set has about 50 of its own
 optimization events in 7 days, even past day 8. Below the floor, say how

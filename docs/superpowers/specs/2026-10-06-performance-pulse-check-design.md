@@ -50,6 +50,15 @@ Reference report: an internal Moshi day-one results report (Oct 2026)
 > under half its daily budget. Shared creative alone no longer opens the
 > report, and `accountIssues` print only beside that callout; otherwise
 > the reply carries them.
+>
+> **Update 2026-12-08 (plugin 0.16.0).** A stopped clock ends at its last
+> delivery: a Moshi campaign or ad set 2+ days past its last delivery
+> stops its clock there ("Stopped Sep 29 · day 8")
+> and has no next gate or volume-floor note. Its gate tokens fail check 9,
+> and the CPA gates use its stopped age. The funnel
+> shows one Purchases bar: Meta's count, with Moshi's chat-matched orders
+> drawn darker inside it, never added. When Moshi's own counts cover other
+> dates than the window (`moshiWindow`), the bar is Meta's count only.
 
 ## Goal
 
