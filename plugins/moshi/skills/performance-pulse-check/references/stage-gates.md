@@ -18,16 +18,15 @@ question.
   first delivery. A campaign paused at creation counts from its first
   delivery, not from its creation.
 - A stopped clock ends at its last delivery. When a Moshi campaign's or
-  ad set's last row with impressions is 2 or more days before the newest
-  row in DATA (normally today's, from your top ads), it stopped: its age
-  ends on that day, it has no next gate, and the report says when it
-  stopped. A campaign that ran Sep 4 to Sep 14 is day 11 on Oct 14, not
+  ad set's last row with impressions is 2 or more days before today, it
+  stopped: its age ends on that day, it has no next gate, and the report
+  says when it stopped. Moshi's copy is at most about 6 hours old, so a
+  2-day gap is a stop, not a sync lag. A campaign that ran Sep 4 to Sep 14 is day 11 on Oct 14, not
   day 41. Days paused between two deliveries still count. A learning
   reset after the stop does not restart it, and one before it still
   does. A Sales campaign that stopped before day 8 gets no fair CPA or
   ROAS read. Your own launches' rows end at day 14 (T5), so their clocks
-  never stop. When nothing of yours ran after Moshi stopped, the newest
-  row is Moshi's own, and its clock counts to today.
+  never stop.
 - A learning reset restarts the count. The reset date is the ad set's
   `lastSignificantEditAt` (`lastLearningReset` in DATA). Meta logs a
   significant edit for a budget change over 20%, a new ad, or a targeting

@@ -22,8 +22,6 @@ const D = {
 };
   // change
   D.campaigns[0].adsets[0].ads[0].daily = D.campaigns[0].adsets[0].ads[0].daily.slice(0, 8);
-  // Your top ad (T3) delivers through today, so the newest row in DATA is today's.
-  D.campaigns.push(camp("yt", "merchant", "sales", "2026-03-01", [R("2026-09-07", 30)], { adsPulled: "top" }));
   D.comparisons = []; D.verdict = { headline: "Moshi ran {c:cm1.age}; Moshi is on {m:age}.", body: "" };
   D.verdict.body = "Next gate {m:nextGateDate}, {m:nextGate}.";
   return D;

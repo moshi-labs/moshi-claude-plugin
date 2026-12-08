@@ -34,7 +34,7 @@ const EXPECT = {
   'check9.data.js': ['Check 9: {m:costPerChat} has no value'],
   'check10.data.js': ['Check 10: ad cm1_a0 has two rows for 2026-09-22'],
   'cmp-dup.data.js': ['Check 10: ad ym1_a1 has two rows for 2026-08-01'],
-  'adset-day1.data.js': [], 'stopped.data.js': [], 'stopped-reset.data.js': [], 'stopped-lag.data.js': [], 'stopped-mgate.data.js': [],
+  'adset-day1.data.js': [], 'stopped.data.js': [], 'stopped-reset.data.js': [], 'stopped-mgate.data.js': [],
   'stopped-gate.data.js': ['Check 9: {m:nextGateDate} has no value', 'Check 9: {m:nextGate} has no value'],
   'stopped-cmp.data.js': ['Check 2: comparison cpa day 14: Moshi is on day 3 since its last reset; CPA needs day 8'],
   'first-launch.data.js': [],
@@ -72,6 +72,7 @@ const EXPECT = {
     'Check 14: ad cm1_a0 thumbnailUrl is not an https link', 'Check 14: dashboardUrl is not an https link'],
   'check15.data.js': ['Check 15: chatters.total is 1, but 2 people are listed'],
   'funnel.data.js': [], 'funnel-zero.data.js': [], 'funnel-more.data.js': [], 'stopped-start.data.js': [],
+  'stopped-launch.data.js': [], 'baseline-zero.data.js': [],
   'funnel-early.data.js': [],
   'sameads.data.js': [],
   'share-tiny.data.js': [],
@@ -117,8 +118,9 @@ for (const f of fs.readdirSync(FIXTURES)) if (fs.existsSync(path.join(FIXTURES, 
 // initial; no paper-plane without thread links; the Closer page. stopped: a campaign 2+ days past its last delivery counts only
 // delivery days and has no next gate, and {m:age} agrees. stopped-gate: a stopped clock's gate tokens fail check 9. stopped-reset:
 // a reset after the last delivery does not restart the clock, one before it still does, and a Sales campaign that stopped before
-// day 8 never gets a first-read date. stopped-lag: with no row newer than Moshi's last delivery, nothing stops. stopped-mgate:
-// {m:nextGate} reads a running clock before a stopped one. stopped-start: a start date after the last delivery is not a stop.
+// day 8 never gets a first-read date. stopped-mgate: {m:nextGate} reads a running clock before a stopped one. stopped-start: a
+// start date after the last delivery is not a stop. stopped-launch: a firstLaunch after the last delivery gives no negative
+// {m:age}. baseline-zero: a 0 on other dates is not called a floor.
 // funnel-more: more chat orders than Meta's count are not drawn inside its bar. stopped-cmp: the CPA gate counts delivery
 // days. adset-day1: your ad set's rows end at day 14 (T5), but it never stops: only Moshi's rows run to today. funnel: one Purchases bar, Meta's count with the chat-matched orders inside it; the conversation rate is Meta's chats over link clicks on the
 // campaigns that start chats; order size and Moshi's ROAS wait for day 8 on the reset clock (funnel-early). sameads: the card where
@@ -130,11 +132,12 @@ for (const f of fs.readdirSync(FIXTURES)) if (fs.existsSync(path.join(FIXTURES, 
 // baseline-past: a launch comparison stops at the window's last day, and its CPA gate is judged there. running-dup: a duplicate row
 // hides a running comparison with check 10.
 const RENDERED = {
+  'stopped-launch.data.js': ['Moshi is on day 6 .'], 'baseline-zero.data.js': ['matched to a chat (0, $0.00) covers other dates.'],
   'funnel-more.data.js': ['Purchases 30 $1,800 Moshi’s own count, Sep 22 – Oct 6. Purchases: Meta credits 30; Moshi matched more to a chat, 35 orders ($2,100), a floor; they may overlap, so they’re never added.'],
   'funnel-zero.data.js': ['Purchases 30 $1,800 Moshi’s own count, Sep 22 – Oct 6. Purchases: Meta credits 30; none matched to a chat.'],
   'stopped-reset.data.js': ['Moshi ran day 5 .', 'cm1 Sales Stopped Sep 29 · day 5', 'Clock restarted Sep 25 after a learning reset',
     'stopped before day 8, no fair read · $25.00 CPA', 'ROAS on the Sales campaigns, stopped before day 8, so no fair read.'],
-  'stopped-lag.data.js': ['cm1 Sales Today · day 15'], 'stopped-mgate.data.js': ['Next gate none .', 'cm2 Sales Today · day 67'],
+  'stopped-mgate.data.js': ['Next gate none .', 'cm2 Sales Today · day 67'],
   'stopped.data.js': ['Moshi ran day 8 ; Moshi is on day 8 .', 'cm1 Sales Stopped Sep 29 · day 8', 'Stopped after Sep 29 : 8 days of delivery.'],
   'pixel-engagement.data.js': ['15 purchases','judged on cost per conversation · $52.00 CPA · 0.80x ROAS','too early to judge · $30.00 CPA','judged on cost per conversation · too early to judge · $25.00 CPA'],
   'pixel-paused.data.js': ['goal not reported','no CPA or ROAS verdict · $56.17 CPA · 0.80x ROAS', 'cj Other Stopped Oct 1 · day 4'], 'check3.data.js': ['&lt;b&gt;x&lt;/b&gt;'],
@@ -212,7 +215,7 @@ const RENDERED_NOT = { 'overlap.data.js': ['Things in your account affecting res
   'check13.data.js': ['Moshi CTR is', 'CPA $25.00'], 'check13-headline.data.js': ['Chats cost'], 'primary.data.js': ['cm2 Engagement Today'],
   'attribution.data.js': ['at $25.00 (7-day click)'], 'check11-all.data.js': ['Yours is'], 'dup-overlap.data.js': ['Moshi’s share', 'Tan 15', 'Same ads'],
   'dup-primary.data.js': ['Check 13'], 'check13-missing.data.js': ['Moshi CTR is'], 'attribution-mixed.data.js': ['1-day click)'],
-  'check4.data.js': ['pat@example.com', '555-0100'], 'messaging.data.js': ['paper-plane', 'Lopez'], 'messaging-links.data.js': ['Respond to your Closers'], 'stopped.data.js': ['Next gate', 'of ~50 purchases', 'Today ·'], 'stopped-reset.data.js': ['Clock restarted Oct 2', 'Today ·', 'first read'], 'stopped-lag.data.js': ['Stopped'], 'stopped-start.data.js': ['Stopped'],
+  'check4.data.js': ['pat@example.com', '555-0100'], 'messaging.data.js': ['paper-plane', 'Lopez'], 'messaging-links.data.js': ['Respond to your Closers'], 'stopped.data.js': ['Next gate', 'of ~50 purchases', 'Today ·'], 'stopped-reset.data.js': ['Clock restarted Oct 2', 'Today ·', 'first read'], 'stopped-start.data.js': ['Stopped'], 'baseline-zero.data.js': ['a floor: 0'],
   'check14.data.js': ['Respond to your Closers', 'paper-plane'], 'funnel-early.data.js': ['Chat orders are', 'Moshi · 2.40x ROAS'],
   'running.data.js': ['1.45%', 'RTG'], 'baseline.data.js': ['Next gate: day 15', 'Through', 'so far', 'still delivering'],
   'check16.data.js': ['The 7 days before'], 'check16-newer.data.js': ['The 7 days before'], 'check16-merchant.data.js': ['The 7 days before'],

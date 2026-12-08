@@ -1,4 +1,8 @@
-// When no row in DATA is newer than Moshi's last delivery (a sync lag, or nothing of yours ran), nothing stops: stopped.data.js without your top ad.
+// With Moshi's counts on other dates and no orders matched to a chat, the note gives the 0 without calling it a floor: baseline.data.js plus the last line.
+// first delivered Oct 5, so the window is Sep 28 – Oct 4 and the header says why. Moshi's own counts carry moshiWindow's dates (tiles,
+// funnel, who messaged) while Meta's numbers keep the window's. The stage and the next gate count to today, day 17: day 31 on Oct 22,
+// not day 15, which passed on Oct 6. Its launch is a moshi change, so it restarts no clock. cm2 ran past the window's end but
+// stopped before today, so its footnote says it stopped: base.data.js plus the lines under "// change".
 // The helpers sit inside a function so their names do not clash with the template's globals.
 const DATA = (() => {
 const R = (s, n, f) => Array.from({ length: n }, (_, i) => ({ date: new Date(Date.parse(s) + i * 864e5).toISOString().slice(0, 10),
@@ -21,10 +25,18 @@ const D = {
   accountIssues: [], flags: [], notMeasurableYet: []
 };
   // change
-  D.campaigns[0].adsets[0].ads[0].daily = D.campaigns[0].adsets[0].ads[0].daily.slice(0, 8);
-  // Your top ad (T3) delivers through today, so the newest row in DATA is today's.
-  D.campaigns.push(camp("yt", "merchant", "sales", "2026-03-01", [R("2026-09-07", 30)], { adsPulled: "top" }));
-  D.comparisons = []; D.verdict = { headline: "Moshi ran {c:cm1.age}; Moshi is on {m:age}.", body: "" };
-  D.campaigns.pop();
+  D.asOf = "2026-10-08T12:00:00Z";
+  D.campaigns[0].adsets[0].ads[0].daily = R("2026-09-22", 17); // through Oct 8
+  D.campaigns[0].adsets.push({ ...D.campaigns[0].adsets[0], id: "cm1_n", name: "Gift guide", startTime: "2026-10-04", // created Oct 4
+    ads: [{ id: "cm1_n_a0", name: "gift ad", angle: null, daily: R("2026-10-05", 4) }] }); // first delivered Oct 5
+  D.window = { start: "2026-09-28", end: "2026-10-04", partial: false, before: "cm1_n" };
+  D.moshiWindow = { start: "2026-09-22", end: "2026-10-08" };
+  D.comparisons[1].day = 13; // base's CPA comparison stops at the window's last day, cm1's day 13
+  D.campaigns.push(camp("cm2", "moshi", "engagement", "2026-09-28", [R("2026-09-28", 8, { spend: 10 })])); // Sep 28 – Oct 5
+  D.moshi.contactsEmail = 3; D.moshi.contactsPhone = 2;
+  D.chatters = { total: null, people: [{ username: "ann.k", followers: 15200, verified: true, followsYou: false, orderValue: 80 },
+    { username: "bo.c", followers: 1200, followsYou: true, stage: "cart" }] };
+  D.changes.push({ date: "2026-10-05", what: "Moshi launched Gift guide", kind: "new_ad", source: "moshi", entityId: "cm1_n" });
+  D.moshi.provenOrders = 0; D.moshi.provenRevenue = 0;
   return D;
 })();
