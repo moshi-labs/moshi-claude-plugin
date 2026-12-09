@@ -12,8 +12,9 @@ Find the Meta ads already working for the organization this session is authentic
 2. Decide N first — see "How many ads to launch" below — then call `get_ad_shortlist` with `render: true` and `suggestLimit: N`. The tool decides the proposed set itself: it keeps only ads where `cloneable !== false` AND `alreadyMirrored !== true` (see Hard Rules below for exactly what the `null` case means and why it is kept, not dropped), ranks what remains by `cpa` ascending with `cpa: null` (no purchases yet) sorted last, and takes the top N. It draws cards for ONLY that set and returns the identical set as `suggested` in the tool result — the tool is the single source of truth for "which ads are we proposing", so the cards and your narration can never disagree. Read `suggested` off the result; do not re-derive the filter yourself.
 3. Look up the `suggested` adIds in `ads` to get each proposed ad's name, spend, cpa and roas.
 4. Draft the flow for each proposed ad, because `sourceMetaAdId` only supplies the
-   creative — the headline, CTA, ice breakers and products are all NEW and the merchant has
-   never seen them. Call `get_products` first. For each ad draft: a `name`, a `headline`, a
+   creative — the primary text, welcome message, CTA, ice breakers and products are all NEW and the merchant has
+   never seen them. Call `get_products` first. For each ad draft: a `name`, a `primaryText` (Meta primary
+   text, the paragraph above the creative, not the greeting), a `welcomeMessage` (the first message in the chat when someone taps Send message; with none there is no greeting; write one per ad), a
    `ctaText`, the `shopifyProductIds` to feature, and 1-3 `iceBreakers`. Base them on the
    ad's own `adName`/`campaignName` and the products it is clearly selling. `ctaText` MUST
    be one of Meta's accepted values (Shop Now, Order Now, Learn More, Get Offer, Sign Up,
@@ -26,7 +27,7 @@ Find the Meta ads already working for the organization this session is authentic
      matching incentive or the DM will not honour what the creative advertises.
    - **`appliesOnSellingPlans`** on an incentive — whether the discount applies to
      subscription purchases. Ask if the merchant sells subscriptions.
-   - **`welcomeMessage`** — the first message when the chat opens.
+   - **`clonedAdPrimaryText`** — overrides the cloned ad's own primary text; leave it unset to keep the source ad's text.
    - **`greetingInstruction`** — a verbatim opening line the agent reproduces word for word.
    - **`productRecommendation`** — a short survey that recommends a product from the
      answers, instead of leading with a carousel.
@@ -45,8 +46,8 @@ Find the Meta ads already working for the organization this session is authentic
    and you cannot set a budget, because it belongs to that ad set already.
 
 6. Show the merchant what you are about to create, then **STOP**. For each ad: its name,
-   spend/cpa/roas and why it made the cut, and underneath it the flow you drafted — headline,
-   CTA, the products **by name** (never raw IDs), and the ice breakers written out. Say what
+   spend/cpa/roas and why it made the cut, and underneath it the flow you drafted — primary text,
+   welcome message, CTA, the products **by name** (never raw IDs), and the ice breakers written out. Say what
    the ice breakers are: the tappable buttons a customer sees first in the DM. Also tell them
    what `counts` shows was left out (see Hard Rules). Then wait for **"Go"** (or an
    unambiguous equivalent).
@@ -55,10 +56,10 @@ Find the Meta ads already working for the organization this session is authentic
    breakers", "use Learn More instead" are all normal and cheap to do before anything is
    published. Apply any edits and show the change; you do not need to re-show everything.
 
-   **Publish exactly what they saw.** Do not regenerate the headline, CTA, products or ice
+   **Publish exactly what they saw.** Do not regenerate the primary text, welcome message, CTA, products or ice
    breakers at publish time — if the published flow differs from the draft they approved,
    the review was theatre.
-7. On "Go", publish all N with `create_ad`: `sourceMetaAdId` set to that ad's `adId`, `publishToMeta: true`. Pass the `name`, `headline`, `ctaText`, `shopifyProductIds` and `iceBreakers` the merchant approved when you showed them the draft, unchanged — do not regenerate any of it. **Ad #1 creates the ad set** — call it first, with no `adsetId`. Poll `poll_ad_status` on its `flowId` until `status` is `active` or `failed`; once active, read `metaAdsetId` off that response, then pass that same value as `adsetId` on ads #2 through N so the whole batch shares one ad set. Do not fire the remaining ads in parallel or before `metaAdsetId` arrives — each `create_ad`/`poll_ad_status` call returns its own `nextStep`; follow it literally rather than deciding sequencing yourself.
+7. On "Go", publish all N with `create_ad`: `sourceMetaAdId` set to that ad's `adId`, `publishToMeta: true`. Pass the `name`, `primaryText`, `welcomeMessage`, `ctaText`, `shopifyProductIds` and `iceBreakers` the merchant approved when you showed them the draft, unchanged — do not regenerate any of it. **Ad #1 creates the ad set** — call it first, with no `adsetId`. Poll `poll_ad_status` on its `flowId` until `status` is `active` or `failed`; once active, read `metaAdsetId` off that response, then pass that same value as `adsetId` on ads #2 through N so the whole batch shares one ad set. Do not fire the remaining ads in parallel or before `metaAdsetId` arrives — each `create_ad`/`poll_ad_status` call returns its own `nextStep`; follow it literally rather than deciding sequencing yourself.
 8. Report back, per flow: its name, `flowId`, and confirmed status once `poll_ad_status` says `active` (or its `statusError` if one failed — report that, do not retry, retrying a failed publish risks duplicate campaign objects). `poll_ad_status`'s own response already carries what the merchant needs next, with no extra call: for an active flow, surface `previews.storyPreviewUrl` (fall back to `previews.fallbackPreviewUrl` if that one is absent) so they can see the ad itself, and `adManagerUrl` so they can go turn it on — the literal next thing they have to do, since everything lands PAUSED. Both fields are optional and a failed flow has neither; only print a link you actually have, never an empty one.
 
 ## Budget and how many ads
@@ -126,5 +127,5 @@ defending a measurement.
 2. **Everything this creates is created PAUSED.** Nothing spends until the merchant activates it themselves in Meta. Say this plainly and early — it is the single most reassuring fact about this whole flow and merchants will not assume it on their own.
 3. **Why one ad set:** budget consolidation (one budget instead of N) and skipping ad set setup. **Do NOT raise the learning phase when this batch creates its own ad set** — ad #1 makes a brand-new set, so there is no accumulated learning to reset and saying otherwise invents a cost the merchant is not paying. ONLY if the merchant asks to add these ads to an ad set that was ALREADY RUNNING: tell them plainly that this RESETS that ad set's learning phase, and that the reset hits the ad already in there too. Never say or imply that joining an existing ad set keeps their existing optimization — it does not.
 4. **Report what `get_ad_shortlist` left out.** Its `counts` field names ads dropped by the spend floor, the creative-lookup cap, and the result limit — surface that so the merchant knows they are not seeing every ad in the account, only the ones that cleared the bar to be ranked at all. Separately, `ads` itself can carry more ads than `suggested` proposes — say so too, so the merchant does not wonder whether the N you presented was everything that qualified.
-5. **Wait for an explicit "Go" before creating anything.** Presenting the top N is not permission to publish them — do not call `create_ad` before the merchant says so. And show them the flow you drafted, not just the ads: the headline, CTA, products and ice breakers are all new content they have never seen, and they are what the customer actually reads.
+5. **Wait for an explicit "Go" before creating anything.** Presenting the top N is not permission to publish them — do not call `create_ad` before the merchant says so. And show them the flow you drafted, not just the ads: the primary text, welcome message, CTA, products and ice breakers are all new content they have never seen, and they are what the customer actually reads.
 6. **Never launch the batch in parallel.** Ad #1 must finish (or fail) and hand you `metaAdsetId` before ads #2 through N are published — parallel publishes with no `adsetId` create N separate ad sets, the opposite of what this batch is for.
