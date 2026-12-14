@@ -253,42 +253,50 @@ two separate rows.
 ## `chatters`
 
 The people who messaged in `moshiWindow` (in `window` when there is no
-`moshiWindow`), one row each, for What messaging ads tell you. A message
-arrives with a profile, so the report can say who the shoppers are: the
-tiles count the rows, and the lists show every buyer and the largest
-accounts that did not buy. These are the merchant's own customers, so
-their handles and pictures may appear in the report, which goes to the
-merchant and Moshi only. Never put an email or a phone number in a row:
-a row whose `username` or `name` holds one is hidden (check 4).
+`moshiWindow`), for What messaging ads tell you. A message arrives with a
+profile, so the report can say who the shoppers are: the tiles count
+everyone, and the lists show the buyers and the largest accounts that did
+not buy. These are the merchant's own customers, so their handles and
+pictures may appear in the report, which goes to the merchant and Moshi
+only. Never put an email or a phone number in a row: a row whose
+`username` or `name` holds one is hidden (check 4).
+
+One `get_who_messaged` call fills it. Pass `periodStart` and `periodEnd`
+set to `moshiWindow` (`window` when there is none). Copy its `flags` into
+`flags`.
 
 | Field | Type | Source |
 |---|---|---|
-| `total` | integer or null | only when paging stopped before the last page (a call failed): the first call's `page.total`. The report then says the counts cover only the rows you listed. Null when you paged to the end; never smaller than the rows (check 15) |
-| `people[]` | array | one row per person, below |
+| `counts` | object | the tiles, for everyone who messaged: below |
+| `people[]` | array | `buyers.listed` then `bigNonBuyers.listed`, one row per person, below |
+| `total` | null | leave it null: `counts` covers everyone |
 
-`people[]` row:
+`counts`, each an integer from `get_who_messaged`:
+
+| Field | Source |
+|---|---|
+| `people`, `instagram`, `verified`, `bigAccounts`, `bigAccountFollowers`, `followKnown`, `notFollowing` | the same names under `people` |
+| `buyers` | `buyers.total` |
+| `bigBuyers`, `bigBuyerOrderValue` | `buyers.bigAccounts`, `buyers.bigAccountOrderValue` |
+| `bigNonBuyers`, `bigNonBuyerFollowers` | `bigNonBuyers.total`, `bigNonBuyers.followers` |
+
+`people[]` row, from a listed person:
 
 | Field | Type | Source |
 |---|---|---|
-| `username` | string | Instagram: `list_conversations` → `username`, without the @ |
-| `name` | string or null | Messenger: `name`. The report shows the first name and the last initial |
-| `channel` | `"messenger"`, or left out | `list_conversations` → `source`. Leave it out for Instagram. Skip `sandbox`, `imessage` and `whatsapp` rows |
-| `followers` | integer or null | `followerCount`; null for Messenger, which does not share it |
-| `verified` | boolean | `isVerifiedUser` |
-| `followsYou` | boolean or null | `isUserFollowBusiness`; null when it is missing |
-| `orderValue` | number or null | what they spent on orders in those dates: the sum of `data.totalPrice` (or `data.total_price`) over their `purchase_complete` events, from `get_conversation_events` for each row whose `purchaseCount` is above 0. Null when they did not buy |
-| `stage` | string or null | how far someone who did not buy got: `get_leads` → `furthestStageName` for their `conversationId`, verbatim (`click_through`, `product_view`, `cart`, `checkout`). Null reads as "messaged" |
+| `username` | string | `username` |
+| `name` | string or null | `name`. For Messenger the report shows the first name and the last initial |
+| `channel` | `"messenger"`, or left out | `channel`. Leave it out for Instagram |
+| `followers` | integer or null | `followers`; null for Messenger, which does not share it |
+| `verified` | boolean | `verified` |
+| `followsYou` | boolean or null | `followsYou` |
+| `orderValue` | number or null | `orderValue` for a buyer; null for a big account that did not buy |
+| `stage` | string or null | `stage`, verbatim (`click_through`, `product_view`, `cart`, `checkout`), for a big account that did not buy. Null reads as "messaged" |
 | `profilePic` | https URL or null | `profilePic`, Moshi's copy of the profile picture. Null shows their initial |
-| `threadUrl` | https URL or null | `list_conversations` → `threadUrl`, as given: their thread in your own Meta inbox (Business Suite for Instagram, the Page inbox on facebook.com for Messenger), which gets a paper-plane button. Null for an Instagram lead who never sent a DM, and when Meta did not return the thread that call; that row gets no button |
+| `threadUrl` | https URL or null | `threadUrl`, as given: their thread in your own Meta inbox, which gets a paper-plane button. Null when Meta did not return the thread that call; that row gets no button |
 
-`list_conversations` returns at most 100 rows a call. Call it with
-`limit: 100` and `sinceDays` reaching back to `moshiWindow.start`
-(`window.start` when there is no `moshiWindow`), and no `source`, so
-Instagram and Messenger come together. While `page.hasNext` is true, call
-it again with the same arguments and `cursor` set to `page.nextCursor`,
-until you have every row (`page.total`). Paging is not a retry: page to
-the end. If a page fails, keep the rows you have, set `total`, and name
-the gap in `notMeasurableYet`.
+If `get_who_messaged` fails, set `chatters` to null and name the gap in
+`notMeasurableYet`.
 
 ## `comparisons[]`
 
@@ -526,7 +534,10 @@ const DATA = {
   moshi: { firstLaunch: "2026-10-05", spend: 412.3, chats: 14, chatsFromAds: 12, contactsCaptured: 3, contactsEmail: 2,
            contactsPhone: 1, productViews: 4, carts: 1, checkouts: 1, provenOrders: 0, provenRevenue: 0,
            delayedOrders: 0, closerRecoveries: 0, closerRevenue: 0 },
-  chatters: { total: null, people: [
+  chatters: { total: null,
+    counts: { people: 9, instagram: 8, verified: 1, bigAccounts: 1, bigAccountFollowers: 12400, followKnown: 7,
+              notFollowing: 4, buyers: 1, bigBuyers: 0, bigBuyerOrderValue: 0, bigNonBuyers: 1, bigNonBuyerFollowers: 12400 },
+    people: [
     { username: "fern.fan", followers: 12400, verified: true, followsYou: false, orderValue: null, stage: "cart",
       profilePic: "https://example.com/p/fern.fan.jpg", threadUrl: null },
     { name: "Dana Ruiz", channel: "messenger", followers: null, orderValue: 38, stage: null, profilePic: null, threadUrl: null }
