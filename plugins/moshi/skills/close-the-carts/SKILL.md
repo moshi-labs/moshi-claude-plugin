@@ -51,6 +51,13 @@ once, and send what they approve.
      **name** (call `get_closer_offer_products` for that lead if you need names; never show
      raw IDs). Say "no offer" when there is none.
 
+   For a batch on a host with HTML artifacts, use the review layout in
+   `assets/drafts.template.md`. Copy the fenced page and fill the marked fields.
+   Keep the exact numbering and messages. Keep private IDs in the conversation context.
+   If the artifact cannot render, show the same numbered list in chat.
+   After edits, refresh the changed rows in place. If the host cannot update the page,
+   say that the latest edits in chat supersede the page.
+
    Then ask for decisions in one go, and make them cheap to give:
    - **"send all"**, **"send 1, 3, 5"**, **"skip 2"**
    - **edits** — "make 4 shorter", "drop the discount on 2", "#6: say we restocked the
