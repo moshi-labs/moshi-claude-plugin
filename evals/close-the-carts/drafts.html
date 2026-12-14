@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cart recovery drafts</title>
+<style>
+%%STYLE%%
+.wrap { gap: 12px }
+.summary { margin: 0 0 4px; color: var(--text-2) }
+ol { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0 }
+.panel { padding: 14px 18px; display: grid; gap: 4px 14px; grid-template-columns: auto minmax(0, 1fr) }
+.number { grid-row: span 3; color: var(--text-2); font: 500 13px/1.7 var(--mono) }
+.row { display: flex; flex-wrap: wrap; gap: 5px 14px; align-items: baseline }
+h2 { margin: 0; font: 600 17px/1.25 var(--hd); color: var(--app-title) }
+.channel, .product { font-size: 13px; color: var(--text-2) }
+.value { margin-left: auto; font-weight: 600 }
+.time { font: 500 12px/1.3 var(--mono); color: var(--text-2) }
+blockquote { margin: 2px 0 0; padding-left: 12px; border-left: 2px solid #a78bde; white-space: pre-wrap }
+@media (max-width: 500px) {
+  .panel { padding: 12px; column-gap: 8px }
+  .time { width: 100% }
+}
+</style>
+</head>
+<body>
+<main class="app-content wrap">
+  <header class="hd">%%WORDMARK%%<span class="app-label">{{organization}} · Cart recovery</span></header>
+  <h1>Cart recovery drafts</h1>
+  <p class="summary">{{summary}}</p>
+  <ol aria-label="Drafts for review">
+    <li class="panel">
+      <span class="number">{{number}}</span>
+      <div class="row">
+        <h2>{{name}}</h2>
+        <span class="channel">{{channel}}</span>
+        <span class="value">{{cart value}}</span>
+        <span class="time">{{time left}}</span>
+      </div>
+      <p class="product">{{product names}} · {{offer}}</p>
+      <blockquote>{{message}}</blockquote>
+    </li>
+  </ol>
+</main>
+%%FIELD%%
+</body>
+</html>

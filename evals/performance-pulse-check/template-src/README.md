@@ -1,8 +1,8 @@
 # pulse-check template source
 
-`tpl.html` is the readable template. `build.js` inlines the logo, the avatar, drops
+`tpl.html` is the readable template. `build.js` inlines the overview brand kit, drops
 the quotes around plain attribute values in the markup the code writes
-(`class=sub`), minifies the CSS (esbuild) and JS (terser), and writes the shipped
+(`class=sub`), optionally minifies CSS and JS, and writes the shipped
 file. An output path ending in `.md` is wrapped in the Markdown template the plugin ships (the directory takes no `.html` from unverified publishers):
 
 ```
@@ -24,30 +24,14 @@ node build.js ../../../plugins/moshi/skills/performance-pulse-check/assets/pulse
   size line. day17-new-adset's gold also has to show the sections 0.12.0 and
   0.13.0 added (all but Same ads, which needs a Moshi ad cloned from yours).
 
-The shipped file must stay at or under 122,880 bytes (`wc -c`; `negative/run.js`
-enforces it): the design spec's 120 KB, so a host that must re-emit the template
-whole can do it in one artifact. 0.11.0 moved the line from 120,000 to 120 KiB for
-the overlap callout, the clone-source map and the ice-breaker shares. 0.12.0 made
-room for What messaging ads tell you, Same ads, the merged funnel and the Closer
-link by dropping the footer, the change timeline, the shopper themes, next steps,
-the account map and Creative fatigue; the avatar and the sample DATA are already
-lean, so a new section has to pay for itself. 0.13.0 paid for the running-campaigns
-comparison, the baseline window and check 16 by packing the avatar with zopfli
-(1,652 bytes, the same JSON) and dropping the quotes around plain attribute
-values (about 170).
+The shipped file must stay at or under 122,880 bytes. The negative suite checks this limit.
 
-## Avatar
+## Branding
 
-The report shows a still Moshi avatar for `DATA.mood` (`delight` or `reading`):
-`avatar/still-*.webp.b64`, embedded as WebP data URIs. Re-shoot them with
-`avatar/still.html` (serve the folder, open `still.html?m=delight&fr=195` or
-`?m=reading&fr=300` in headless Chrome with a transparent background, encode
-192 px wide WebP, keep each under 6 KB).
-
-0.14.4 removed the animated Lottie avatar. Its gzip+base64 JSON and the
-lottie-web script loaded from cdnjs are code the Claude directory's security
-scan can't read, so the scan refused the plugin. `avatar/av.js` and
-`avatar/make.py` built that animation and are kept only as its source.
+The pulse check and cart drafts share the Moshi overview kit in `evals/brand/`.
+The header uses the SVG wordmark. Historical avatar sources remain for older reports.
+Refresh the kit from the `moshi-brand` skill with `node sync-claude.mjs /path/to/moshi-claude-plugin`.
+Rebuild both templates with the command above and `node ../../close-the-carts/build.js`.
 
 The shipped template is now built unminified (`node build.js <out> 1`), so the
 scan can read every line of its code.
