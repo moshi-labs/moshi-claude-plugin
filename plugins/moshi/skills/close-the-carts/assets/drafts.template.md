@@ -29,10 +29,10 @@ Keep all IDs, links to customer profiles and send actions out of the page. Ask f
 html { background: var(--app-bg); color: var(--app-text); }
 
 /* Use installed fonts and system fallbacks in the self-contained viewer. */
-.app-display { font-family: "SF Pro Rounded", ui-rounded, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; color: var(--app-title); }
+.app-display { font-family: ui-rounded, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; text-wrap: balance; color: var(--app-title); }
 .app-sub { line-height: 1.45; text-wrap: balance; color: var(--app-sub); }
 .app-body { font-family: ui-rounded, system-ui, sans-serif; }
-.app-label { font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--app-sub); }
+.app-label { font-family: ui-monospace, monospace; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--app-sub); }
 
 /* Ground: app-field.js adds div.ground as the first child of <body>. Page content sits above it in .app-content. */
 .app-content { position: relative; z-index: 1; }
@@ -56,8 +56,8 @@ html { background: var(--app-bg); color: var(--app-text); }
   --border-strong: light-dark(oklch(.869944 0 0), #55575d);
   --text: var(--app-text);
   --text-2: var(--app-sub);
-  --hd: "SF Pro Rounded", ui-rounded, system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, monospace;
+  --hd: ui-rounded, system-ui, sans-serif;
+  --mono: ui-monospace, monospace;
   --r: 10px;
   --r-lg: 12px;
 }
