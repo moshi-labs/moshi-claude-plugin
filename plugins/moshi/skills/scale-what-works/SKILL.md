@@ -79,10 +79,13 @@ Find the Meta ads already working for the organization this session is authentic
    - `name`, `welcomeMessage`, `ctaText`, `shopifyProductIds`, `iceBreakers`, and any
      `incentives`, `greetingInstruction` or `includeBestSellers` you drafted. Set the flow's
      `primaryText` to ad #1's approved primary text.
-   - `skillPack`: the system skills of Moshi's default packs for a selling flow — Sell,
-     Knowledge and Support — each as `{ "systemSkillId": "<id>" }`, with the ids exactly as
-     `create_flow`'s description lists them under those packs. A flow without `skillPack`
-     runs no skills, so its chats can do nothing. Do not ask the merchant about it.
+   - `skillPack`: `{ "skills": [{ "systemSkillId": "<id>" }, ...] }`, one entry per
+     system skill in Moshi's default packs for a selling flow — Sell, Knowledge and
+     Support — with the ids exactly as `create_flow`'s description lists them under those
+     packs. A flow without `skillPack` runs no skills, so its chats can do nothing. Do not
+     ask the merchant about it. If the response does not have `skillPackApplied: true`, the
+     flow has no skills: tell the merchant it was built without them and needs Moshi's
+     help before its ads are turned on.
    - `distributions`: one `{ "type": "META_AD_AGENTIC", "config": { ... } }` per ad, in the
      order you showed them, each `config` with `sourceMetaAdId` set to that ad's `adId`, its
      approved `adName` and `primaryText`. Ad #1's `config` alone carries
@@ -93,8 +96,11 @@ Find the Meta ads already working for the organization this session is authentic
    - Never `alwaysOn` — that would make this the merchant's default flow. Only when they
      explicitly ask to change their default flow.
 
-   **If `create_flow` refuses because several Meta ads in one flow are not enabled for this
-   organization,** nothing was created. Tell the merchant in one line, then publish one
+   One `create_flow` call takes at most 10 Meta ads; the cap of 6 below keeps you under it.
+
+   **If `create_flow` refuses several Meta ads in one flow for this organization** — code
+   `flow_multi_ad_off` ("not enabled for this organization") or `clicked_ad_chat_off`
+   ("Turn on clickedAdChat") — nothing was created. Tell the merchant in one line, then publish one
    flow per ad, in order, so the ads still share one ad set: each its own `create_flow` call
    with its own new `idempotencyKey`, the same approved flow fields and that ad's own
    `adName` as the flow's `name`, and one distribution. Ad #1's flow creates the ad set: poll
@@ -102,13 +108,18 @@ Find the Meta ads already working for the organization this session is authentic
    active read `metaAdsetId` off that response. Each later flow's one distribution sets
    `adsetId` to that `metaAdsetId`, with no `deliveryConfig`, `campaignId` or
    `campaignName`. If ad #1's flow fails, stop there and report it.
-8. Poll `poll_ad_status` on the `flowId` until `status` is `active` or `failed` (`creating`
-   means keep polling). `active` is the flow's status, not the ads': the ad set and its ads
-   are still PAUSED. Then report back: the flow's name, `flowId` and status, and each ad.
-   Ad #1 is the one `poll_ad_status` describes. Ads #2..N are in `create_flow`'s
-   `distributionResults`, each with `adPublishId` and its own `status`; report one that
-   failed with its error. If the flow failed, report `statusError` (and `failureHint` when
-   present) and do not create it again — another create makes duplicate campaign objects.
+8. Poll `poll_ad_status` on the `flowId` until `status` is `active`, `failed`, `paused` or
+   `needs_input`. Any other status (`creating`, `initializing`, `distributing`, …) means
+   keep polling. `needs_input` or `paused`: stop, report it, and send the merchant to Moshi.
+   `active` is the flow's status, not the ads': the ad set and its ads are still PAUSED.
+   Then report back: the flow's name, `flowId` and status, and each ad. `create_flow`'s
+   `distributionResults` lists ads #2..N as `pending` at create time, so it cannot tell you
+   whether they published. Count the ads in `poll_ad_status`'s `metaAds` (every Meta ad of
+   the flow) against the N you sent; if any are missing, say how many and send the merchant
+   to Moshi or Ads Manager to see which. If the flow failed, report `statusError`, and
+   `failureHint` when present (ignore a `hint` field: it is a fixed text about D2C flows and
+   Shopify that does not apply here), and do not create it again — another create makes
+   duplicate campaign objects.
    `poll_ad_status`'s own response already carries what the merchant needs next, with no
    extra call: for an active flow, surface `previews.storyPreviewUrl` (fall back to
    `previews.fallbackPreviewUrl` if that one is absent) so they can see the ad itself, and
@@ -148,7 +159,8 @@ whatever is in the set. An ad needs roughly $20-25/day to exit the learning phas
 budget you recommend sets the ceiling: at $90/day, three ads get $30 each and all three can
 learn; ten would get $9 each and none would.
 
-If the merchant asks for more than 6, do not silently comply and do not refuse. Show them
+If the merchant asks for more than 6, do not silently comply and do not refuse.
+One `create_flow` call takes at most 10 ads, so anything past 10 is a second batch anyway. Show them
 the division in their own numbers — "at $90/day, ten ads is $9 each and none of them will
 get enough spend to learn" — recommend fewer, and offer to run the rest as a second batch.
 
@@ -184,4 +196,4 @@ defending a measurement.
 4. **Report what `get_ad_shortlist` left out.** Its `counts` field names ads dropped by the spend floor, the creative-lookup cap, and the result limit — surface that so the merchant knows they are not seeing every ad in the account, only the ones that cleared the bar to be ranked at all. Separately, `ads` itself can carry more ads than `suggested` proposes — say so too, so the merchant does not wonder whether the N you presented was everything that qualified.
 5. **Wait for an explicit "Go" before creating anything.** Presenting the top N is not permission to publish them — do not call `create_flow` before the merchant says so. And show them the flow you drafted, not just the ads: the primary text, welcome message, CTA, products and ice breakers are all new content they have never seen, and they are what the customer actually reads.
 6. **One `create_flow` call for the whole batch.** Never split the batch into parallel calls — separate calls with no `adsetId` create separate flows and separate ad sets, the opposite of what this batch is for. Only the fallback in step 7 makes one flow per ad, and it goes in order: ad #1's flow must finish (or fail) and hand you `metaAdsetId` before any later flow is created.
-7. **One `idempotencyKey` per flow, kept for its retries.** Make the UUID once, before the first call for that flow. If the call errors or times out before you get a `flowId`, retry it with the SAME key: that returns the flow the first call made, never a second one. A retry's answer has an empty `distributionResults`, so for ads #2..N say their status is in Moshi or Ads Manager. Never send a new key for a flow you already tried to create, and never create again a flow that `poll_ad_status` reports `failed`.
+7. **One `idempotencyKey` per flow, kept for its retries.** Make the UUID once, before the first call for that flow. If the call errors or times out before you get a `flowId`, retry it with the SAME key: that returns the flow the first call made, never a second one. A retry's answer has an empty `distributionResults`; step 8's `metaAds` count still applies. A retry answered with a 409 `FLOW_CREATE_RUN_CLOSED` is final: that key will never create the flow. Report its message, and only if the merchant says to start over, try again with a new key. Never send a new key for a flow you already tried to create, and never create again a flow that `poll_ad_status` reports `failed`.
