@@ -100,14 +100,10 @@ Find the Meta ads already working for the organization this session is authentic
 
    **If `create_flow` refuses several Meta ads in one flow for this organization** — code
    `flow_multi_ad_off` ("not enabled for this organization") or `clicked_ad_chat_off`
-   ("Turn on clickedAdChat") — nothing was created. Tell the merchant in one line, then publish one
-   flow per ad, in order, so the ads still share one ad set: each its own `create_flow` call
-   with its own new `idempotencyKey`, the same approved flow fields and that ad's own
-   `adName` as the flow's `name`, and one distribution. Ad #1's flow creates the ad set: poll
-   `poll_ad_status` on its `flowId` until `status` is `active` or `failed`, and once it is
-   active read `metaAdsetId` off that response. Each later flow's one distribution sets
-   `adsetId` to that `metaAdsetId`, with no `deliveryConfig`, `campaignId` or
-   `campaignName`. If ad #1's flow fails, stop there and report it.
+   ("Turn on clickedAdChat") — nothing was created. **Stop there.** Tell the merchant that
+   nothing was created, and that Moshi needs to turn on multiple ads per flow for their
+   account before this batch can be published. Do not create anything else: no flow per ad,
+   no smaller batch, no retry.
 8. Poll `poll_ad_status` on the `flowId` until `status` is `active`, `failed`, `paused` or
    `needs_input`. Any other status (`creating`, `initializing`, `distributing`, …) means
    keep polling. `needs_input` or `paused`: stop, report it, and send the merchant to Moshi.
@@ -125,8 +121,7 @@ Find the Meta ads already working for the organization this session is authentic
    `previews.fallbackPreviewUrl` if that one is absent) so they can see the ad itself, and
    `adManagerUrl` so they can go turn the ads on — the literal next thing they have to do,
    since the ads land PAUSED. Both fields are optional and a failed flow has neither; only
-   print a link you actually have, never an empty one. In the one-flow-per-ad fallback,
-   report each flow this way.
+   print a link you actually have, never an empty one.
 
 ## Budget and how many ads
 
@@ -195,5 +190,5 @@ defending a measurement.
 3. **Why one ad set:** budget consolidation (one budget instead of N) and skipping ad set setup. **Do NOT raise the learning phase when this batch creates its own ad set** — ad #1 makes a brand-new set, so there is no accumulated learning to reset and saying otherwise invents a cost the merchant is not paying. ONLY if the merchant asks to add these ads to an ad set that was ALREADY RUNNING: tell them plainly that this RESETS that ad set's learning phase, and that the reset hits the ad already in there too. Never say or imply that joining an existing ad set keeps their existing optimization — it does not.
 4. **Report what `get_ad_shortlist` left out.** Its `counts` field names ads dropped by the spend floor, the creative-lookup cap, and the result limit — surface that so the merchant knows they are not seeing every ad in the account, only the ones that cleared the bar to be ranked at all. Separately, `ads` itself can carry more ads than `suggested` proposes — say so too, so the merchant does not wonder whether the N you presented was everything that qualified.
 5. **Wait for an explicit "Go" before creating anything.** Presenting the top N is not permission to publish them — do not call `create_flow` before the merchant says so. And show them the flow you drafted, not just the ads: the primary text, welcome message, CTA, products and ice breakers are all new content they have never seen, and they are what the customer actually reads.
-6. **One `create_flow` call for the whole batch.** Never split the batch into parallel calls — separate calls with no `adsetId` create separate flows and separate ad sets, the opposite of what this batch is for. Only the fallback in step 7 makes one flow per ad, and it goes in order: ad #1's flow must finish (or fail) and hand you `metaAdsetId` before any later flow is created.
+6. **One `create_flow` call for the whole batch.** Never split the batch into parallel calls — separate calls with no `adsetId` create separate flows and separate ad sets, the opposite of what this batch is for. Never fall back to one flow per ad either: if `create_flow` refuses several ads in one flow, stop as step 7 says.
 7. **One `idempotencyKey` per flow, kept for its retries.** Make the UUID once, before the first call for that flow. If the call errors or times out before you get a `flowId`, retry it with the SAME key: that returns the flow the first call made, never a second one. A retry's answer has an empty `distributionResults`; step 8's `metaAds` count still applies. A retry answered with a 409 `FLOW_CREATE_RUN_CLOSED` is final: that key will never create the flow. Report its message, and only if the merchant says to start over, try again with a new key. Never send a new key for a flow you already tried to create, and never create again a flow that `poll_ad_status` reports `failed`.
