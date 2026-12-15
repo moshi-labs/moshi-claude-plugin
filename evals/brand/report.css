@@ -5,8 +5,8 @@
   --border-strong: light-dark(oklch(.869944 0 0), #55575d);
   --text: var(--app-text);
   --text-2: var(--app-sub);
-  --hd: "SF Pro Rounded", ui-rounded, system-ui, sans-serif;
-  --mono: "Geist Mono", ui-monospace, monospace;
+  --hd: ui-rounded, system-ui, sans-serif;
+  --mono: ui-monospace, monospace;
   --r: 10px;
   --r-lg: 12px;
 }
