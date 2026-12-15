@@ -44,7 +44,7 @@ Reference report: an internal Moshi day-one results report (Oct 2026)
 > #48), so who messaged lists everyone with a link to each thread, and the
 > partial-coverage line is only a fallback.
 >
-> **Update 2026-12-08 (plugin 0.15.2).** Things in your account affecting
+> **Update 2026-12-08 (plugin 0.17.0).** Things in your account affecting
 > results shows only when your ads clearly starved Moshi's copy: on 3+
 > days both delivered, Moshi took 20% or less of the impressions and spent
 > under half its daily budget. Shared creative alone no longer opens the
