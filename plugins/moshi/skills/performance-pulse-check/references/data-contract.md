@@ -257,8 +257,10 @@ Moshi's own funnel for the report window. Every field can be null.
 | `closerRecoveries` | integer | orders recovered by Closer |
 | `closerRevenue` | number | revenue of `closerRecoveries` |
 
-Never add `provenOrders` to Meta `purchases`. The template shows them in
-two separate rows.
+Never add `provenOrders` to Meta `purchases`. The template shows one
+Purchases bar: Meta's count, with the chat-matched orders drawn darker
+inside it when they cover the same dates and are no more than Meta's
+count. Otherwise the note gives Moshi's count beside it.
 
 ## `chatters`
 
@@ -386,7 +388,7 @@ exactly as typed, so it holds no tokens and no numbers you computed.
 | `{a:<adId>.<metric>}` | one ad over the window |
 | `{all:moshi.<metric>}` | all Moshi campaigns over the window; needs at least one Moshi campaign |
 | `{all:merchant.<metric>}` | all merchant campaigns over the window |
-| `{m:<moshiField>}` | a `moshi` field (`firstLaunch` renders as a date, "Sep 22"), or `costPerChat` (the report's cost per ad chat over the window, on Meta's count: the spend of the Moshi campaigns that start chats ÷ Meta's chats started on them, `conversations`. A campaign starts chats when Meta credits chats on at least half its delivery days in the window, so one that sends shoppers to the site stays out. When no Moshi campaign starts chats, and in `moshi_only` mode, Moshi's count: `moshi.spend ÷ chatsFromAds`, over `moshiWindow`. The report names the count), `age` and `stage` (from `firstLaunch`), `nextGate` and `nextGateDate` (the earliest gate among the primary campaign and any campaign shown beside it) |
+| `{m:<moshiField>}` | a `moshi` field (`firstLaunch` renders as a date, "Sep 22"), or `costPerChat` (the report's cost per ad chat over the window, on Meta's count: the spend of the Moshi campaigns that start chats ÷ Meta's chats started on them, `conversations`. A campaign starts chats when Meta credits chats on at least half its delivery days in the window, so one that sends shoppers to the site stays out. When no Moshi campaign starts chats, and in `moshi_only` mode, Moshi's count: `moshi.spend ÷ chatsFromAds`, over `moshiWindow`. The report names the count), `age` and `stage` (from `firstLaunch`, ending at the last Moshi delivery when every Moshi campaign stopped: `stage-gates.md`), `nextGate` and `nextGateDate` (the earliest gate among the primary campaign and any campaign shown beside it; a running clock before a stopped one, and no value, check 9, when only stopped clocks are left) |
 | `{cmp:<index>.moshi}`, `{cmp:<index>.merchant}` | comparison `index` (0-based): each side's value over the first `day` days, or over the window for a running entry |
 | `{cmp:<index>.note}` | comparison `index`: the resource note the template wrote |
 
@@ -486,8 +488,10 @@ a check fails:
    `adsets[].lastLearningReset`, `changes[].date`, `daily[].date`) is not
    a `YYYY-MM-DD` date, or a `{m:…}` age or `firstLaunch` token needs the
    invalid `firstLaunch`.
-9. A token has no value: a numeric metric that is null or not finite, or
-   a null `{m:firstLaunch}`. Dates and text never fail this check.
+9. A token has no value: a numeric metric that is null or not finite, a
+   null `{m:firstLaunch}`, or a `nextGate` or `nextGateDate` token for a
+   Moshi clock that stopped (`stage-gates.md`). Other dates and text never
+   fail this check.
 10. An ad has two `daily[]` rows for one date. The template drops that
    ad's rows and marks the ad, its ad set and its campaign. It hides every
    metric token on them, every comparison with that campaign on either
