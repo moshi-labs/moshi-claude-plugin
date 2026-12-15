@@ -9,7 +9,7 @@ one-pager that a merchant or their agency can read and decide on. Every ad in th
 clone of one of the merchant's proven ads (`sourceMetaAdId`), sent into a Moshi DM flow
 instead of the website.
 
-This skill **creates nothing**. It never calls `create_ad`. Building happens afterwards, on
+This skill **creates nothing**. It never calls `create_flow` or `create_ad`. Building happens afterwards, on
 an explicit go-ahead, through `scale-what-works` (see "After the plan").
 
 ## Steps
@@ -158,12 +158,12 @@ const DATA = {
 If the user says to build it, use `scale-what-works` steps 4–8 with `campaignId` set to the
 target campaign and the picks as the proposed set. First settle the optimization event in
 step 7: if the campaign's ad sets optimize for purchases, confirm that the ad set
-`create_ad` makes will too before publishing anything. A mismatched event can't be fixed
+`create_flow` makes will too before publishing anything. A mismatched event can't be fixed
 after publish.
 
 ## Hard rules
 
-1. **Read-only.** Never call `create_ad`, `update_flow_products` or anything else that
+1. **Read-only.** Never call `create_flow`, `create_ad`, `update_flow_products` or anything else that
    writes.
 2. **Meta purchases and Moshi orders are different counts.** Show both, side by side, and
    never add them up. Meta usually credits more purchases than Moshi records.

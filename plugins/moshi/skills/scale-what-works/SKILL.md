@@ -1,44 +1,55 @@
 ---
 name: scale-what-works
-description: Find the Meta ads already working for a Moshi merchant and turn the best of them into new Moshi flows — a brief orientation, a ranked shortlist of their proven ads rendered as cards, then on the merchant's go-ahead, publish the top picks as PAUSED ads sharing one ad set.
+description: Find the Meta ads already working for a Moshi merchant and turn the best of them into a new Moshi flow — a brief orientation, a ranked shortlist of their proven ads rendered as cards, then on the merchant's go-ahead, publish the top picks as PAUSED ads sharing one ad set.
 when_to_use: Use when a Moshi merchant asks what to run next, which ads are worth scaling, how to get more out of their best-performing Meta ads, or asks to launch or relaunch ads. Requires the Moshi MCP server.
 ---
 
-Find the Meta ads already working for the organization this session is authenticated as, and offer to turn the best of them into new Moshi flows — ending with those flows created in the ad account, **paused**, ready for the merchant to review.
+Find the Meta ads already working for the organization this session is authenticated as, and offer to turn the best of them into a new Moshi flow — ending with that flow built and its ads created in the ad account, **paused**, ready for the merchant to review.
 
 ## Walk the merchant through it, in order
 
 1. Call `get_flow_status_data` with `period` set to the window the merchant named, or `since_launch` if they did not name one. Use it for two or three lines of orientation ONLY — spend, DM conversations opened, and whichever outcome this merchant runs on — thread-proven orders for a store, captured and qualified leads for a survey flow. This is orientation, not the report — `/flow_status_report` already produces the full one-pager over this same data, and this skill must not duplicate it. Do not build a funnel, a lead table, or a "what people said" section here.
 2. Decide N first — see "How many ads to launch" below — then call `get_ad_shortlist` with `render: true` and `suggestLimit: N`. The tool decides the proposed set itself: it keeps only ads where `cloneable !== false` AND `alreadyMirrored !== true` (see Hard Rules below for exactly what the `null` case means and why it is kept, not dropped), ranks what remains by `cpa` ascending with `cpa: null` (no purchases yet) sorted last, and takes the top N. It draws cards for ONLY that set and returns the identical set as `suggested` in the tool result — the tool is the single source of truth for "which ads are we proposing", so the cards and your narration can never disagree. Read `suggested` off the result; do not re-derive the filter yourself.
 3. Look up the `suggested` adIds in `ads` to get each proposed ad's name, spend, cpa and roas.
-4. Draft the flow for each proposed ad, because `sourceMetaAdId` only supplies the
-   creative — the primary text, welcome message, CTA, ice breakers and products are all NEW and the merchant has
-   never seen them. Call `get_products` first. For each ad draft: a `name`, a `primaryText` (Meta primary
-   text, the paragraph above the creative, not the greeting), a `welcomeMessage` (the first message in the chat when someone taps Send message; with none there is no greeting; write one per ad), a
-   `ctaText`, the `shopifyProductIds` to feature, and 1-3 `iceBreakers`. Base them on the
-   ad's own `adName`/`campaignName` and the products it is clearly selling. `ctaText` MUST
-   be one of Meta's accepted values (Shop Now, Order Now, Learn More, Get Offer, Sign Up,
-   Subscribe, Get Quote, Send Message) or the publish is rejected.
+4. Draft the flow, because `sourceMetaAdId` only supplies the creative — the primary text,
+   welcome message, CTA, ice breakers and products are all NEW and the merchant has never
+   seen them. All N ads go into **one flow**, made by one `create_flow` call, so they share
+   one conversation: the welcome message, CTA, products, ice breakers and any incentive
+   belong to the flow, and only the primary text and the ad name are per ad. Call
+   `get_products` first. For the flow, draft a `name`, a `welcomeMessage` (the first message
+   in the chat when someone taps Send message; with none there is no greeting), a
+   `ctaText`, the `shopifyProductIds` to feature, and 1-3 `iceBreakers`. For each ad, draft
+   an `adName` and a `primaryText` (Meta primary text, the paragraph above the creative, not
+   the greeting). Base them on the ads' own `adName`/`campaignName` and the products they
+   are clearly selling. `ctaText` MUST be one of Meta's accepted values (Shop Now, Order Now,
+   Learn More, Get Offer, Sign Up, Subscribe, Get Quote, Send Message). `create_flow` does
+   not check it, and Meta rejects the ad after the flow already exists.
 
-   `create_ad` also supports these, and they are worth offering rather than leaving at
+   If the picks sell clearly different products, or promise different offers, one shared
+   conversation will not fit them all. Say so, keep the ones that fit together in this
+   batch, and offer the rest as a second batch with its own flow and ad set.
+
+   `create_flow` also takes these, and they are worth offering rather than leaving at
    defaults — a cloned ad inherits the creative, not the conversation behind it:
-   - **`incentives`** — a discount attached to the flow. If the source ad's own copy
-     promises an offer (a "30" or "%" in the ad name is a strong hint), the clone needs a
+   - **`incentives`** — a discount attached to the flow. If the source ads' own copy
+     promises an offer (a "30" or "%" in the ad name is a strong hint), the flow needs a
      matching incentive or the DM will not honour what the creative advertises.
    - **`appliesOnSellingPlans`** on an incentive — whether the discount applies to
      subscription purchases. Ask if the merchant sells subscriptions.
-   - **`clonedAdPrimaryText`** — overrides the cloned ad's own primary text; leave it unset to keep the source ad's text.
-   - **`greetingInstruction`** — a verbatim opening line the agent reproduces word for word.
-   - **`productRecommendation`** — a short survey that recommends a product from the
-     answers, instead of leading with a carousel.
+   - **Keeping a source ad's own text** — leave that ad's `primaryText` out of its
+     distribution and it runs the source ad's own text. Ad #1 with none runs the flow's
+     `primaryText` instead, so to keep ad #1's own text, leave the flow's `primaryText`
+     out as well.
+   - **`greetingInstruction`** — an instruction to the agent for its first message.
    - **`includeBestSellers`** — defaults to true; adds best sellers alongside the chosen
      products.
 
    Do not interrogate the merchant about all of these. Draft sensible defaults, show what
-   you chose, and name the one or two most likely to matter for this ad.
-5. Ask where it should live, once: a **new campaign** (the default — say so and move on)
-   or an **existing** one. If they name an existing campaign, pass `campaignId`. If they
-   want a new one with a specific name, pass `campaignName`. Never pass both.
+   you chose, and name the one or two most likely to matter for this batch.
+5. Ask where it should live, once: **Moshi's managed campaign** (the default — say so and
+   move on) or an **existing** one. If they name an existing campaign, pass `campaignId`. If
+   they want a new one with a specific name, pass `campaignName`. Never pass both. Either
+   goes on ad #1 only; ads #2..N follow it.
 
    **Always use a new ad set for the batch** unless the merchant explicitly asks otherwise:
    ad #1 creates it and #2..N join it. Only pass an `adsetId` they gave you — and if they do
@@ -46,11 +57,13 @@ Find the Meta ads already working for the organization this session is authentic
    and you cannot set a budget, because it belongs to that ad set already.
 
 6. Show the merchant what you are about to create, then **STOP**. For each ad: its name,
-   spend/cpa/roas and why it made the cut, and underneath it the flow you drafted — primary text,
-   welcome message, CTA, the products **by name** (never raw IDs), and the ice breakers written out. Say what
-   the ice breakers are: the tappable buttons a customer sees first in the DM. Also tell them
-   what `counts` shows was left out (see Hard Rules). Then wait for **"Go"** (or an
-   unambiguous equivalent).
+   spend/cpa/roas and why it made the cut, and the ad name and primary text you drafted for
+   it. Then the flow they all share — welcome message, CTA, the products **by name** (never
+   raw IDs), and the ice breakers written out. Say what the ice breakers are: the tappable
+   buttons a customer sees first in the DM. Also tell them what `counts` shows was left out
+   (see Hard Rules), and what "Go" turns on: the flow goes live as soon as it is built, but
+   the only way in is these ads, and the ad set and every ad stay PAUSED until they turn
+   them on in Moshi or Ads Manager. Then wait for **"Go"** (or an unambiguous equivalent).
 
    Invite changes, do not just ask for approval — "swap the product", "punchier ice
    breakers", "use Learn More instead" are all normal and cheap to do before anything is
@@ -59,8 +72,50 @@ Find the Meta ads already working for the organization this session is authentic
    **Publish exactly what they saw.** Do not regenerate the primary text, welcome message, CTA, products or ice
    breakers at publish time — if the published flow differs from the draft they approved,
    the review was theatre.
-7. On "Go", publish all N with `create_ad`: `sourceMetaAdId` set to that ad's `adId`, `publishToMeta: true`. Pass the `name`, `primaryText`, `welcomeMessage`, `ctaText`, `shopifyProductIds` and `iceBreakers` the merchant approved when you showed them the draft, unchanged — do not regenerate any of it. **Ad #1 creates the ad set** — call it first, with no `adsetId`. Poll `poll_ad_status` on its `flowId` until `status` is `active` or `failed`; once active, read `metaAdsetId` off that response, then pass that same value as `adsetId` on ads #2 through N so the whole batch shares one ad set. Do not fire the remaining ads in parallel or before `metaAdsetId` arrives — each `create_ad`/`poll_ad_status` call returns its own `nextStep`; follow it literally rather than deciding sequencing yourself.
-8. Report back, per flow: its name, `flowId`, and confirmed status once `poll_ad_status` says `active` (or its `statusError` if one failed — report that, do not retry, retrying a failed publish risks duplicate campaign objects). `poll_ad_status`'s own response already carries what the merchant needs next, with no extra call: for an active flow, surface `previews.storyPreviewUrl` (fall back to `previews.fallbackPreviewUrl` if that one is absent) so they can see the ad itself, and `adManagerUrl` so they can go turn it on — the literal next thing they have to do, since everything lands PAUSED. Both fields are optional and a failed flow has neither; only print a link you actually have, never an empty one.
+7. On "Go", publish the whole batch with **one** `create_flow` call. Pass what the merchant
+   approved when you showed them the draft, unchanged — do not regenerate any of it:
+   - `idempotencyKey`: a fresh random UUID, made once for this batch before the call (see
+     Hard Rules).
+   - `name`, `welcomeMessage`, `ctaText`, `shopifyProductIds`, `iceBreakers`, and any
+     `incentives`, `greetingInstruction` or `includeBestSellers` you drafted. Set the flow's
+     `primaryText` to ad #1's approved primary text.
+   - `skillPack`: the system skills of Moshi's default packs for a selling flow — Sell,
+     Knowledge and Support — each as `{ "systemSkillId": "<id>" }`, with the ids exactly as
+     `create_flow`'s description lists them under those packs. A flow without `skillPack`
+     runs no skills, so its chats can do nothing. Do not ask the merchant about it.
+   - `distributions`: one `{ "type": "META_AD_AGENTIC", "config": { ... } }` per ad, in the
+     order you showed them, each `config` with `sourceMetaAdId` set to that ad's `adId`, its
+     approved `adName` and `primaryText`. Ad #1's `config` alone carries
+     `deliveryConfig: { "dailyBudgetCents": ... }` (see Budget below) and the `campaignId` or
+     `campaignName` from step 5, if any; ads #2..N carry none of those and join ad #1's ad set.
+     If the merchant gave an existing `adsetId`, put it on every ad and send no
+     `deliveryConfig`.
+   - Never `alwaysOn` — that would make this the merchant's default flow. Only when they
+     explicitly ask to change their default flow.
+
+   **If `create_flow` refuses because several Meta ads in one flow are not enabled for this
+   organization,** nothing was created. Tell the merchant in one line, then publish one
+   flow per ad, in order, so the ads still share one ad set: each its own `create_flow` call
+   with its own new `idempotencyKey`, the same approved flow fields and that ad's own
+   `adName` as the flow's `name`, and one distribution. Ad #1's flow creates the ad set: poll
+   `poll_ad_status` on its `flowId` until `status` is `active` or `failed`, and once it is
+   active read `metaAdsetId` off that response. Each later flow's one distribution sets
+   `adsetId` to that `metaAdsetId`, with no `deliveryConfig`, `campaignId` or
+   `campaignName`. If ad #1's flow fails, stop there and report it.
+8. Poll `poll_ad_status` on the `flowId` until `status` is `active` or `failed` (`creating`
+   means keep polling). `active` is the flow's status, not the ads': the ad set and its ads
+   are still PAUSED. Then report back: the flow's name, `flowId` and status, and each ad.
+   Ad #1 is the one `poll_ad_status` describes. Ads #2..N are in `create_flow`'s
+   `distributionResults`, each with `adPublishId` and its own `status`; report one that
+   failed with its error. If the flow failed, report `statusError` (and `failureHint` when
+   present) and do not create it again — another create makes duplicate campaign objects.
+   `poll_ad_status`'s own response already carries what the merchant needs next, with no
+   extra call: for an active flow, surface `previews.storyPreviewUrl` (fall back to
+   `previews.fallbackPreviewUrl` if that one is absent) so they can see the ad itself, and
+   `adManagerUrl` so they can go turn the ads on — the literal next thing they have to do,
+   since the ads land PAUSED. Both fields are optional and a failed flow has neither; only
+   print a link you actually have, never an empty one. In the one-flow-per-ad fallback,
+   report each flow this way.
 
 ## Budget and how many ads
 
@@ -73,9 +128,9 @@ assume dollars).
 Say it as a starting point they can move, not a rule: "these are running on about
 $300/day, so I'd start this at $90/day and watch it for a week."
 
-Then actually set it: pass `dailyBudgetCents` on the ad that CREATES the ad set (ad #1).
-It is in **cents** — $90/day is `9000`. Budget lives on the ad set, so do not pass it on
-ads #2..N that join with `adsetId`; they inherit it.
+Then actually set it: pass `deliveryConfig.dailyBudgetCents` on the ad that CREATES the ad
+set (ad #1). It is in **cents** — $90/day is `9000`. Budget lives on the ad set, so do not
+pass it on ads #2..N that join it; they inherit it.
 
 Do NOT derive a daily rate from `spend`. `spend` is the 90-day total and real ads run far
 less than that — for one merchant the ads clearing the floor averaged 26 days, so dividing
@@ -124,8 +179,9 @@ defending a measurement.
 ## Hard rules — these are correctness, not style
 
 1. **`cloneable` and `alreadyMirrored` are three-state, not boolean.** `cloneable === false` is a real, checked blocker — never mirror that ad, it fails at publish. `cloneable === null` means it was never checked (creative never returned, or the creative-lookup cap was hit) — that is UNKNOWN, never treat it as false, and never hide the ad for it; keep it, but say once that its creative could not be checked. State it and move on — do not repeat the caveat or apologise for it. Same shape for `alreadyMirrored`: `=== true` means a flow already clones it (drop it, re-launching is redundant); `=== null` means lineage can't be traced (the org has flows with no recorded source) — keep the ad, but mention once that an older flow predates source tracking, so a previous clone would not show up. Once, plainly, then move on.
-2. **Everything this creates is created PAUSED.** Nothing spends until the merchant activates it themselves in Meta. Say this plainly and early — it is the single most reassuring fact about this whole flow and merchants will not assume it on their own.
+2. **Every ad set and ad this creates is created PAUSED.** Nothing spends until the merchant activates the ads themselves, in Moshi or Ads Manager. Say this plainly and early — it is the single most reassuring fact about this whole flow and merchants will not assume it on their own. Be exact about the rest: the flow itself goes live as soon as it is built, and Moshi's managed campaign is on, but neither delivers or spends while the ad set is paused, and this flow has no way in except its ads.
 3. **Why one ad set:** budget consolidation (one budget instead of N) and skipping ad set setup. **Do NOT raise the learning phase when this batch creates its own ad set** — ad #1 makes a brand-new set, so there is no accumulated learning to reset and saying otherwise invents a cost the merchant is not paying. ONLY if the merchant asks to add these ads to an ad set that was ALREADY RUNNING: tell them plainly that this RESETS that ad set's learning phase, and that the reset hits the ad already in there too. Never say or imply that joining an existing ad set keeps their existing optimization — it does not.
 4. **Report what `get_ad_shortlist` left out.** Its `counts` field names ads dropped by the spend floor, the creative-lookup cap, and the result limit — surface that so the merchant knows they are not seeing every ad in the account, only the ones that cleared the bar to be ranked at all. Separately, `ads` itself can carry more ads than `suggested` proposes — say so too, so the merchant does not wonder whether the N you presented was everything that qualified.
-5. **Wait for an explicit "Go" before creating anything.** Presenting the top N is not permission to publish them — do not call `create_ad` before the merchant says so. And show them the flow you drafted, not just the ads: the primary text, welcome message, CTA, products and ice breakers are all new content they have never seen, and they are what the customer actually reads.
-6. **Never launch the batch in parallel.** Ad #1 must finish (or fail) and hand you `metaAdsetId` before ads #2 through N are published — parallel publishes with no `adsetId` create N separate ad sets, the opposite of what this batch is for.
+5. **Wait for an explicit "Go" before creating anything.** Presenting the top N is not permission to publish them — do not call `create_flow` before the merchant says so. And show them the flow you drafted, not just the ads: the primary text, welcome message, CTA, products and ice breakers are all new content they have never seen, and they are what the customer actually reads.
+6. **One `create_flow` call for the whole batch.** Never split the batch into parallel calls — separate calls with no `adsetId` create separate flows and separate ad sets, the opposite of what this batch is for. Only the fallback in step 7 makes one flow per ad, and it goes in order: ad #1's flow must finish (or fail) and hand you `metaAdsetId` before any later flow is created.
+7. **One `idempotencyKey` per flow, kept for its retries.** Make the UUID once, before the first call for that flow. If the call errors or times out before you get a `flowId`, retry it with the SAME key: that returns the flow the first call made, never a second one. A retry's answer has an empty `distributionResults`, so for ads #2..N say their status is in Moshi or Ads Manager. Never send a new key for a flow you already tried to create, and never create again a flow that `poll_ad_status` reports `failed`.
