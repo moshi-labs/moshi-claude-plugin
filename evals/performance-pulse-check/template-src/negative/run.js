@@ -34,7 +34,9 @@ const EXPECT = {
   'check9.data.js': ['Check 9: {m:costPerChat} has no value'],
   'check10.data.js': ['Check 10: ad cm1_a0 has two rows for 2026-09-22'],
   'cmp-dup.data.js': ['Check 10: ad ym1_a1 has two rows for 2026-08-01'],
-  'adset-day1.data.js': [],
+  'adset-day1.data.js': [], 'stopped.data.js': [], 'stopped-reset.data.js': [], 'stopped-mgate.data.js': [],
+  'stopped-gate.data.js': ['Check 9: {m:nextGateDate} has no value', 'Check 9: {m:nextGate} has no value'],
+  'stopped-cmp.data.js': ['Check 2: comparison cpa day 14: Moshi is on day 3 since its last reset; CPA needs day 8'],
   'first-launch.data.js': [],
   'paused-launch.data.js': [],
   'truncated-read.data.js': [],
@@ -50,7 +52,10 @@ const EXPECT = {
   'check12.data.js': ['Check 12: ad set cm1_s has no attributionSetting, so its purchases would show with no window'],
   'check13.data.js': ['Check 13: primaryCampaignId cm2 is not the largest-spend Moshi campaign, cm1'],
   'check13-headline.data.js': ['Check 13: the headline cites cm2 ({c:cm2.costPerConversation}), not the primary campaign cm1'],
-  'overlap.data.js': [],
+  'overlap.data.js': [], 'overlap-starved.data.js': [], 'overlap-budget.data.js': [],
+  'overlap-budget-day.data.js': [], 'overlap-budget-adset.data.js': [], 'overlap-budget-null.data.js': [],
+  'overlap-budget-minor.data.js': [], 'overlap-partial.data.js': [],
+  'overlap-dup.data.js': ['Check 10: ad cm1_a2 has two rows for 2026-09-22'],
   'primary.data.js': [],
   'attribution.data.js': [],
   'costperchat.data.js': [],
@@ -66,7 +71,8 @@ const EXPECT = {
   'check14.data.js': ['Check 14: chatters.people[0].profilePic is not an https link', 'Check 14: chatters.people[0].threadUrl is not an https link',
     'Check 14: ad cm1_a0 thumbnailUrl is not an https link', 'Check 14: dashboardUrl is not an https link'],
   'check15.data.js': ['Check 15: chatters.total is 1, but 2 people are listed'],
-  'funnel.data.js': [],
+  'funnel.data.js': [], 'funnel-zero.data.js': [], 'funnel-more.data.js': [], 'stopped-start.data.js': [],
+  'stopped-launch.data.js': [], 'baseline-zero.data.js': [],
   'funnel-early.data.js': [],
   'sameads.data.js': [],
   'share-tiny.data.js': [],
@@ -99,14 +105,24 @@ for (const f of fs.readdirSync(FIXTURES)) if (fs.existsSync(path.join(FIXTURES, 
 // An old campaign whose rows start at the read's start (asOf - 29 or - 30 days) keeps its Mar 20 startTime: day 201.
 // Frequency is impressions / reach (5000 / 4167 rounds to 1.20); a row that still carries frequency keeps its own.
 // A metric token counts only the rows inside the window. A significant_edit restarts the clock like budget_major.
-// overlap: the callout (sorted by Moshi's share, on the days both ran), Same ads with each clone source over the window, and an ad set
+// overlap: shared creative alone shows no callout (Moshi spent its budget); Same ads with each clone source over the window, and an ad set
 // comparison inside an old campaign. primary: cm1 leads, cm3 (25%+, this week) shows beside it, cm2 gets the footnote and its earlier
 // gate does not count. attribution: a purchase token carries its window once per text; null reads as Meta's default. costperchat:
 // Meta's count, and a campaign with one stray chat stays out. dup-overlap and dup-primary: a check 10 row never feeds the callout,
-// Same ads or the primary pick. attribution-mixed: an ad set with no purchases adds no window. overlap-share: a share under 100% never
-// reads 100%. messaging: the title over the headline; tiles counted from the rows (a count typed as a string still adds up); every
+// Same ads or the primary pick. attribution-mixed: an ad set with no purchases adds no window. overlap-share: a
+// high share is never starvation. overlap-starved: the callout and accountIssues show only when Moshi was starved; Blue (2 days) stays out. overlap-budget: a
+// budget_major change after a shared day hides it, on the day itself (overlap-budget-day), filed on the ad set (overlap-budget-adset)
+// or with no entityId (overlap-budget-null), and so do two budget_minor changes (overlap-budget-minor). overlap-partial: today's partial
+// day stays out of the budget spent. overlap-dup: a check 10 sibling ad still counts in the budget spent. messaging: the title over the headline; tiles counted from the rows (a count typed as a string still adds up); every
 // buyer by followers, 1k+ highlighted; the 1k+ accounts that did not buy with how far they got; a Messenger row by first name and
-// initial; no paper-plane without thread links; the Closer page. funnel: the conversation rate is Meta's chats over link clicks on the
+// initial; no paper-plane without thread links; the Closer page. stopped: a campaign 2+ days past its last delivery counts only
+// delivery days and has no next gate, and {m:age} agrees. stopped-gate: a stopped clock's gate tokens fail check 9. stopped-reset:
+// a reset after the last delivery does not restart the clock, one before it still does, and a Sales campaign that stopped before
+// day 8 never gets a first-read date. stopped-mgate: {m:nextGate} reads a running clock before a stopped one. stopped-start: a
+// start date after the last delivery is not a stop. stopped-launch: a firstLaunch after the last delivery gives no negative
+// {m:age}. baseline-zero: a 0 on other dates is not called a floor.
+// funnel-more: more chat orders than Meta's count are not drawn inside its bar. stopped-cmp: the CPA gate counts delivery
+// days. adset-day1: your ad set's rows end at day 14 (T5), but it never stops: only Moshi's rows run to today. funnel: one Purchases bar, Meta's count with the chat-matched orders inside it; the conversation rate is Meta's chats over link clicks on the
 // campaigns that start chats; order size and Moshi's ROAS wait for day 8 on the reset clock (funnel-early). sameads: the card where
 // Moshi's CTR is higher leads, then by Moshi's CTR; two copies of one original add up; an original with no rows did not run.
 // running: your running campaigns' CTR is weighted by each campaign's spend, names nothing and leaves nothing out by name; only
@@ -116,8 +132,15 @@ for (const f of fs.readdirSync(FIXTURES)) if (fs.existsSync(path.join(FIXTURES, 
 // baseline-past: a launch comparison stops at the window's last day, and its CPA gate is judged there. running-dup: a duplicate row
 // hides a running comparison with check 10.
 const RENDERED = {
+  'stopped-launch.data.js': ['Moshi is on day 6 .'], 'baseline-zero.data.js': ['matched to a chat (0, $0.00) covers other dates.'],
+  'funnel-more.data.js': ['Purchases 30 $1,800 Moshi’s own count, Sep 22 – Oct 6. Purchases: Meta credits 30; Moshi matched more to a chat, 35 orders ($2,100), a floor; they may overlap, so they’re never added.'],
+  'funnel-zero.data.js': ['Purchases 30 $1,800 Moshi’s own count, Sep 22 – Oct 6. Purchases: Meta credits 30; none matched to a chat.'],
+  'stopped-reset.data.js': ['Moshi ran day 5 .', 'cm1 Sales Stopped Sep 29 · day 5', 'Clock restarted Sep 25 after a learning reset',
+    'stopped before day 8, no fair read · $25.00 CPA', 'ROAS on the Sales campaigns, stopped before day 8, so no fair read.'],
+  'stopped-mgate.data.js': ['Next gate none .', 'cm2 Sales Today · day 67'],
+  'stopped.data.js': ['Moshi ran day 8 ; Moshi is on day 8 .', 'cm1 Sales Stopped Sep 29 · day 8', 'Stopped after Sep 29 : 8 days of delivery.'],
   'pixel-engagement.data.js': ['15 purchases','judged on cost per conversation · $52.00 CPA · 0.80x ROAS','too early to judge · $30.00 CPA','judged on cost per conversation · too early to judge · $25.00 CPA'],
-  'pixel-paused.data.js': ['goal not reported','no CPA or ROAS verdict · $56.17 CPA · 0.80x ROAS'], 'check3.data.js': ['&lt;b&gt;x&lt;/b&gt;'],
+  'pixel-paused.data.js': ['goal not reported','no CPA or ROAS verdict · $56.17 CPA · 0.80x ROAS', 'cj Other Stopped Oct 1 · day 4'], 'check3.data.js': ['&lt;b&gt;x&lt;/b&gt;'],
   'adset-day1.data.js': ['New set is on day 5', 'old set is on day 67', 'the campaign is on day 67'],
   'first-launch.data.js': ['Moshi launched Sep 22'],
   'check10.data.js': ['Wait until Oct 22'],
@@ -127,9 +150,9 @@ const RENDERED = {
   'window-rows.data.js': ['Yours spent $350 .'],
   'legacy-frequency.data.js': ['Your ad ran at frequency 1.20 .'],
   'significant-edit.data.js': ['Clock restarted Oct 1 after a learning reset'],
-  'overlap.data.js': ['Moshi’s ads reuse creatives from your live ads', 'Tan 15 75,000 675,000 10% Blue 2 10,000 1,000 91%',
-    'This is not a fair Moshi-vs-merchant test', 'Recropped or edited copies may not be detected',
-    'Tan Moshi’s copy $750 1.20% CTR Your original $750 0.13% CTR Blue Moshi’s copy $650 1.20% CTR Your original $200 12.00% CTR',
+  'overlap-starved.data.js': ['Your live ads crowded out Moshi’s copy', 'Tan 15 75,000 675,000 10% 19%',
+    'This is not a fair Moshi-vs-merchant test', 'Recropped or edited copies may not be detected', 'Moshi ad set paused with its campaign.'],
+  'overlap.data.js': ['Tan Moshi’s copy $750 1.20% CTR Your original $750 0.13% CTR Blue Moshi’s copy $650 1.20% CTR Your original $200 12.00% CTR',
     'CTR, first 7 days cm1 1.20% yo new set 1.20% Your ad set: 1 ads'],
   'check13-headline.data.js': ['CPA $25.00 (7-day click)'],
   'primary.data.js': ['Also ran: cm2, $40.00, stopped on Sep 25.', 'Next gate Oct 22 , day 31', 'cm3 Sales Today'],
@@ -138,7 +161,7 @@ const RENDERED = {
   'costperchat.data.js': ['Chats cost $10.00 .', 'Cost per ad chat $10.00 Meta’s count: 75 chats started, on the campaigns that start chats'],
   'costperchat-moshi.data.js': ['Chats cost $25.00 .', 'Cost per ad chat $25.00 Moshi’s count of chats from ads'],
   'dup-primary.data.js': ['Also ran: cm2, $150, still delivering.', 'Wait until Oct 22'],
-  'attribution-mixed.data.js': ['Meta credits Moshi with 30 purchases (7-day click) .'], 'overlap-share.data.js': ['Blue 2 10,000 40 >99%'],
+  'attribution-mixed.data.js': ['Meta credits Moshi with 30 purchases (7-day click) .'],
   'check4.data.js': ['F @fern.and.fig 2.4k cart'],
   'messaging.data.js': ['Chats are the story Moshi CTR is', '20 people messaged (7 on Instagram) 5 have 1,000+ followers, 2.5M combined 71% didn’t follow Base Shop yet 1 verified account 5 emails and phones shared (3 emails, 2 phones) Counts cover 8 of the 20 people who messaged.',
     'Who bought 4 Highlighted: 2 with 1k+ followers , $126 of orders. Followers Order A @ann.k ✓ 15k $80 B @bo.c 1.2k $45.50 C @cy 900 $120 D Dee R. (Messenger) — $60',
@@ -147,7 +170,8 @@ const RENDERED = {
   'messaging-links.data.js': ['so the thread is already in your inbox: tap the paper-plane on a row to open it.'],
   'check14.data.js': ['B @bo.c 1.2k $30'], 'check15.data.js': ['2 people messaged'],
   'funnel.data.js': ['10% Conversation rate Link clicks on Moshi’s chat ads that started a conversation: 90 of 900, Meta’s count',
-    'Had a conversation 40 100% Viewed a product 10 25% Reached cart 3 8% Reached checkout 2 5% Moshi-proven orders 1 $60.00 Meta-credited purchases 30 $1,800',
+    'Had a conversation 40 100% Viewed a product 10 25% Reached cart 3 8% Reached checkout 2 5% Purchases 30 $1,800',
+    'Purchases: Meta credits 30; darker: the 1 order ($60.00) matched to a chat, a floor; they may overlap, so they’re never added.',
     'Meta’s count is its pixel estimate for Moshi’s campaigns (7-day click), 2.40x ROAS on the Sales campaigns. Meta may still add purchases to recent days.',
     'Chat orders are 20% bigger Moshi chat orders · 1 order $60.00 Your other ads · 50 orders $50.00',
     'Moshi is 25% of your ad spend Moshi · 2.40x ROAS $750 Your other campaigns · 1.11x ROAS $2,250 Sep 7 – Oct 6'],
@@ -157,7 +181,7 @@ const RENDERED = {
   'running.data.js': ['Moshi against your own ads Same objective. A launch on its first days, retargeting left out; your running campaigns on the same dates. Your ad sets that run Moshi’s creatives are left out.',
     'CTR, Sep 22 – Oct 6 cm1 1.20% Your 3 running Sales campaigns ahead 1.60% Weighted by each campaign’s spend on these dates: yours $5,000, Moshi’s $750.',
     'Your running campaigns: 1.60% . Weighted by each campaign’s spend on these dates'],
-  'baseline.data.js': ['Sep 28 – Oct 4 Meta read', 'The 7 days before Moshi launched Gift guide on Oct 5: how things ran before that change.',
+  'baseline.data.js': ['The Purchases bar is Meta’s count only, because Moshi’s count of orders matched to a chat (a floor: 1, $60.00) covers other dates.', 'Sep 28 – Oct 4 Meta read', 'The 7 days before Moshi launched Gift guide on Oct 5: how things ran before that change.',
     'Next gate Oct 22 , day 31 .', 'Today · day 17', 'Next gate: day 31 on Oct 22', 'Spend $420 Moshi campaigns, Meta', 'Also ran: cm2, $70.00, stopped on Oct 5.', 'cm1 set: 14 of ~50 purchases in 7 days',
     'Cost per ad chat $25.00 Moshi’s count of chats from ads, Sep 22 – Oct 8',
     'Chats 40 30 from ads, Sep 22 – Oct 8 Contacts captured 5 emails and phones, Sep 22 – Oct 8', 'Moshi’s own count, Sep 22 – Oct 8.',
@@ -180,23 +204,28 @@ const RENDERED = {
     'Moshi is 2.2% of your ad spend Moshi · 0.96x ROAS $637 Your other campaigns · 1.05x ROAS $27,676', 'Review your Closers →'] };
 // Strings that must not render. check10: no Meta tile, comparison or funnel value from the duplicate Moshi ad (CTR 1.20%, value $1,800).
 // cmp-dup: the failed comparison reports check 10, not check 2. window-rows: $700 would count the Sep 15-21 rows before window.start.
-const RENDERED_NOT = {
+const RENDERED_NOT = { 'overlap.data.js': ['Things in your account affecting results', 'crowded out'],
+  'overlap-share.data.js': ['Things in your account affecting results'], 'overlap-starved.data.js': ['Blue 2'],
+  'overlap-budget.data.js': ['Things in your account affecting results'], 'overlap-dup.data.js': ['crowded out'],
+  'overlap-budget-day.data.js': ['crowded out'], 'overlap-budget-adset.data.js': ['crowded out'],
+  'overlap-budget-null.data.js': ['crowded out'], 'overlap-budget-minor.data.js': ['crowded out'], 'overlap-partial.data.js': ['crowded out'],
   'moshi-only.data.js': ['Meta pixel purchases',' CPA',' ROAS'], 'check10.data.js': ['1.20%', '$1,800'],
   'cmp-dup.data.js': ['Check 2'], 'check8.data.js': ['Check 9'], 'window-rows.data.js': ['$700'],
-  'check11.data.js': ['Your Tan ad clicked at', 'yo set 1.20%'], 'check12.data.js': ['Meta-credited purchases', 'CPA $25.00', 'CPA, first 14 days'],
+  'check11.data.js': ['Your Tan ad clicked at', 'yo set 1.20%'], 'check12.data.js': ['Meta credits', 'CPA $25.00', 'CPA, first 14 days'],
   'check13.data.js': ['Moshi CTR is', 'CPA $25.00'], 'check13-headline.data.js': ['Chats cost'], 'primary.data.js': ['cm2 Engagement Today'],
   'attribution.data.js': ['at $25.00 (7-day click)'], 'check11-all.data.js': ['Yours is'], 'dup-overlap.data.js': ['Moshi’s share', 'Tan 15', 'Same ads'],
   'dup-primary.data.js': ['Check 13'], 'check13-missing.data.js': ['Moshi CTR is'], 'attribution-mixed.data.js': ['1-day click)'],
-  'check4.data.js': ['pat@example.com', '555-0100'], 'messaging.data.js': ['paper-plane', 'Lopez'], 'messaging-links.data.js': ['Respond to your Closers'],
+  'check4.data.js': ['pat@example.com', '555-0100'], 'messaging.data.js': ['paper-plane', 'Lopez'], 'messaging-links.data.js': ['Respond to your Closers'], 'stopped.data.js': ['Next gate', 'of ~50 purchases', 'Today ·'], 'stopped-reset.data.js': ['Clock restarted Oct 2', 'Today ·', 'first read'], 'stopped-start.data.js': ['Stopped'], 'baseline-zero.data.js': ['a floor: 0'],
   'check14.data.js': ['Respond to your Closers', 'paper-plane'], 'funnel-early.data.js': ['Chat orders are', 'Moshi · 2.40x ROAS'],
   'running.data.js': ['1.45%', 'RTG'], 'baseline.data.js': ['Next gate: day 15', 'Through', 'so far', 'still delivering'],
   'check16.data.js': ['The 7 days before'], 'check16-newer.data.js': ['The 7 days before'], 'check16-merchant.data.js': ['The 7 days before'],
   'check16-stale.data.js': ['The 7 days before'], 'check16-noprior.data.js': ['The 7 days before'], 'check16-badmw.data.js': ['The 7 days before', 'from ads,'],
   'baseline-early.data.js': ['first read'], 'running-dup.data.js': ['Check 2: comparison ctr running'],
   'check16-moshiwindow.data.js': ['The 7 days before', 'from ads,'], [G17]: ['RTG', 'Brand | Video views', 'otto.brandt', 'so far', 'Counts cover'] };
-// Strings that must render in this order. overlap: "Things in your account affecting results" leads, before the verdict. messaging:
+// Strings that must render in this order. overlap-starved: "Things in your account affecting results" leads, before the verdict. messaging:
 // the sections run hero, messaging, your own ads, stages, tiles, funnel, Closers.
-const ORDER = { 'overlap.data.js': [['Things in your account affecting results', 'Moshi CTR is'], ['Moshi CTR is', 'Where each campaign stands']],
+const ORDER = { 'overlap-starved.data.js': [['Things in your account affecting results', 'Moshi CTR is'], ['Moshi CTR is', 'Where each campaign stands']],
+  'overlap.data.js': [['Moshi CTR is', 'Where each campaign stands']],
   'messaging.data.js': [['Moshi CTR is', 'What messaging ads tell you'], ['What messaging ads tell you', 'Moshi against your own ads'],
     ['Moshi against your own ads', 'Where each campaign stands'], ['Where each campaign stands', 'Contacts captured'],
     ['Contacts captured', 'From conversation to purchase'], ['From conversation to purchase', 'Respond to your Closers']],

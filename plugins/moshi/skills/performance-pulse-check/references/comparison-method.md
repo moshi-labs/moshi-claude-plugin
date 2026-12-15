@@ -28,8 +28,9 @@ A fair launch comparison has all six parts:
    that holds an ad in a Moshi ad's `creativeOverlap`. Meta won't show one
    person two ads from the same advertiser in one auction: when ad sets
    aim at similar people it enters the one with the best history, so the
-   two were not tested apart. The template shows them side by side, in
-   the overlap callout and Same ads, instead (check 11). Say "ran at the
+   two were not tested apart. The template shows them side by side in
+   Same ads instead, plus the overlap callout when Moshi was starved
+   (check 11). Say "ran at the
    same time, competing in the same auctions", never who won.
 4. **The same days of life.** Moshi's days 1–N against the merchant
    launch's days 1–N. N is Moshi's age since launch on the window's last
@@ -77,7 +78,8 @@ the click rate.
   paused since maps to `"other"` and stays out: in practice these are the
   campaigns still running.
 - **Left out:** your ad sets that run a Moshi ad's creative (part 3:
-  they share auctions with it, and the overlap callout shows them), and an
+  they share auctions with it, and Same ads shows them, plus the overlap
+  callout when Moshi was starved), and an
   ad set whose link clicks T7 could not read. Nothing is left out by its
   name: a campaign called "RTG" can be mostly broad, and the tree carries
   no audience. The report names none of your campaigns here, and your
