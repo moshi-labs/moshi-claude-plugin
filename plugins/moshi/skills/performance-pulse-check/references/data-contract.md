@@ -34,7 +34,7 @@ Rules for every field:
 | `metaWindow` | `{ start, end }` or null | T1's `window.dateFrom` and `window.dateTo`, the dates every `metaSpend` covers; null in `moshi_only` |
 | `moshiWindow` | `{ start, end }` or null | `get_ad_performance`'s `window` (`since` to `displayUntil`), the dates every `moshi` count and the `chatters` cover. Required with `window.before`; leave it out when it equals `window` |
 | `mode` | `"full"` or `"moshi_only"` | `moshi_only` when T1 flags `no_synced_ads` or fails (see `meta-reads.md`) |
-| `mood` | `"delight"` or `"reading"` | `"delight"` when the primary campaign leads on the metric its stage allows; `"reading"` when it is too early to judge. Sets the avatar. Missing values render as `"reading"` |
+| `mood` | optional | Older reports use this field for the avatar. The current report ignores it. |
 | `primaryCampaignId` | string or null | the Moshi campaign with the largest spend in the window (its daily `spend` rows inside `window`); the verdict is about it. Required whenever a Moshi campaign spent in the window: a missing or wrong one hides the verdict (check 13). Null in `moshi_only` or when no Moshi campaign spent |
 | `verdict.title` | string, ≤ 45 chars, or null | the report's h1: the read in a few plain words, such as "We're still learning, and so is Meta". Keep numbers for the headline; a token here resolves as it does in the headline. Null makes the headline the h1 |
 | `verdict.headline` | string, ≤ 90 chars | you write it, with tokens, about the primary campaign. It prints under the title |

@@ -1,0 +1,24 @@
+:root {
+  --surface: light-dark(white, #1d1e20);
+  --surface-2: light-dark(var(--app-bg), #2c2d2f);
+  --border: light-dark(oklch(.92494 0 0), #35373b);
+  --border-strong: light-dark(oklch(.869944 0 0), #55575d);
+  --text: var(--app-text);
+  --text-2: var(--app-sub);
+  --hd: "SF Pro Rounded", ui-rounded, system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --r: 10px;
+  --r-lg: 12px;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--text); font: 15px/1.45 ui-rounded,system-ui,sans-serif; font-variant-numeric: tabular-nums }
+.wrap { padding: clamp(16px, 3.5vw, 36px); display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; overflow-wrap: anywhere }
+.hd { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-strong); padding-bottom: 15px }
+.wordmark { display: inline-flex; color: light-dark(#1e1e1e,#f9f9f7) }
+.wordmark svg { width: 87px; height: auto }
+.hd .app-label { font-size: 11px }
+h1 { font: 600 clamp(27px,4.3vw,39px)/1.08 var(--hd); color: var(--app-title); letter-spacing: -.03em; margin: 0; text-wrap: balance }
+p { margin: 0 }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px; min-width: 0 }
+.label { display: flex; align-items: center; gap: 8px; font: 500 11px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--text-2) }
+.label::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: #a78bde; flex: none }
