@@ -9,7 +9,7 @@ to do with each one. The reader is a merchant or media buyer who wants a decisio
 dashboard.
 
 This skill **changes nothing**. Moshi has no tool to change budgets or pause ads, and this skill
-must not call `create_ad` or any write tool. Every action on the page is for the merchant to take
+must not call `create_flow`, `create_ad` or any write tool. Every action on the page is for the merchant to take
 in Ads Manager.
 
 ## Steps
@@ -135,7 +135,7 @@ in Ads Manager.
 5. **Reach is per window.** Reach over 30 days is not lifetime reach. Label CPMr with the window.
 6. **Don't over-read small accounts.** If fewer than 4 ads have a purchase, chart 2 can't be
    split. Say so and lean on chart 1.
-7. **Stay read-only.** No `create_ad`, no Closer sends, nothing that changes the account.
+7. **Stay read-only.** No `create_flow` or `create_ad`, no Closer sends, nothing that changes the account.
 
 ## Edge cases
 

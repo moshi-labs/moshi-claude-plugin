@@ -75,7 +75,7 @@ const DATA = {
   decisions: ["Do we need sign-off from whoever runs this campaign?", "Do we set a minimum daily spend?"],
   bench: [{ title: "Celebrity UGC", thumbnailUrl: null, chips: [{ text: "Best chat order rate", tone: "mint" }], note: "Paused on your side and may be fatigued." }],
   leftOut: ["Ads already in the head-to-head test, because they're already running in DM."],
-  nextStep: "Settle the decisions above. Then we build the ad set and its flows, all paused, for one last review.",
+  nextStep: "Settle the decisions above. Then we build the flow and its ad set, with every ad paused, for one last review.",
   footer: "Data pulled 2026-10-21 from Moshi's synced copy of the ad account. Nothing has been changed."
 };
 </script>
