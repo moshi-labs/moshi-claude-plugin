@@ -39,9 +39,12 @@ once, and send what they approve.
    Only draft leads the merchant will actually consider. Every draft runs a generation and is
    recorded as the merchant opening that lead, so do not draft the whole queue "just to see".
 
-3. **Draft the batch.** Call `draft_closer_nudge` once per lead in the batch, omitting
-   `offerContext` so each lead gets its suggested offer. Keep each lead's `draftId`, `message`,
-   `suggestedIncentiveType`, `incentiveOptions` and `offerContext`. If one draft fails, note
+3. **Draft the batch.** Call `draft_closer_nudge` once per lead in the batch with its
+   `conversationId`, omitting `body.offerContext` so each lead gets its suggested offer. The
+   draft returns that offer in `offerContext` (`cardProductIds: []` with no offer when none
+   could be attached), and the send attaches it: that is the offer you show in step 4. Keep
+   each lead's `draftId`, `message`, `suggestedIncentiveType`, `incentiveOptions` and
+   `offerContext`. If one draft fails, note
    it against that lead and carry on with the rest — do not abandon the batch.
 
 4. **Present everything for one review pass, then STOP.** Number the drafts. For each:
@@ -70,14 +73,15 @@ once, and send what they approve.
 
 5. **Apply edits, then send.** For a wording edit, rewrite the text yourself and show only
    the changed drafts again — not the whole batch. For an offer change, call
-   `draft_closer_nudge` again for that lead with the new `offerContext` (it returns a new
-   `draftId`; use that one). Once the merchant confirms, call `send_closer_nudge` for each
-   approved lead with its `draftId` and the **final text** as `message`. Send one at a time,
+   `draft_closer_nudge` again for that lead with the new `body.offerContext` (it returns a
+   new `draftId`; use that one). Once the merchant confirms, call `send_closer_nudge` for
+   each approved lead with its `conversationId`, and in `body` its `draftId` and the
+   **final text** as `message`. Send one at a time,
    not in parallel.
 
    **Send exactly what they approved.** Do not re-polish wording at send time. The draft's
-   offer carries into the send automatically — only pass `incentiveId`, `newOffer` or
-   `cardProductIds` when the merchant changed the offer.
+   offer carries into the send automatically — only pass `body.incentiveId`,
+   `body.newOffer` or `body.cardProductIds` when the merchant changed the offer.
 
 6. **Report back** in one compact list: sent (with any `incentiveCode` issued), skipped, and
    failed with the reason. Then name what's left: leads not in this batch, and how many
@@ -93,14 +97,16 @@ once, and send what they approve.
 3. **Never put a discount code in a message.** Drafts never contain one; the code is attached
    by the send. If the merchant writes one in, tell them it's attached automatically and
    take it out.
-4. **A draft only sends in the session that drafted it.** If a send comes back "No matching
-   draft for this lead", the session was reset: re-draft that lead, show the merchant the new
-   text if they were reviewing, and send that. Do not invent or reuse a `draftId`.
+4. **A draft keeps for 24 hours and sends once.** If a send is refused with
+   `DRAFT_NOT_FOUND`, `DRAFT_EXPIRED` or `DRAFT_STALE`, re-draft that lead, show the merchant
+   the new text if they were reviewing, and send that. Do not invent or reuse a `draftId`.
 5. **Respect the window and the cap.** Do not draft a lead whose `windowClosesAt` has already
    passed, and stop sending when `dailyCap` is reached — report the rest as "held for
    tomorrow", don't retry them.
-6. **Do not retry a failed send.** Report the error for that lead. A retry can text the
-   customer twice.
+6. **Do not retry a failed send.** Report the error for that lead. A retry with the same
+   `draftId` cannot send twice (`ALREADY_SENT`), but a new draft can. On
+   `SEND_OUTCOME_UNKNOWN`, tell the merchant it may have been sent, and do not re-draft that
+   lead. On reason `NOT_DELIVERED` it was not sent, and the same draft can be sent again.
 
 ## Tone
 
