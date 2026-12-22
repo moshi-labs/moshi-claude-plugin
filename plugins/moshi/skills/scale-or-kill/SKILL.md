@@ -96,7 +96,8 @@ in Ads Manager.
    click-to-select, zoom on the spend axis and box-select. It computes the zones, groups, curves, tiles and action table from the raw ad
    rows. Don't pre-compute them into DATA. Deliver the whole page
    as an artifact if the client has them, otherwise as an `.html` file the merchant can download.
-   Never paste the page's HTML into the chat. If you can do neither, give the chat answer and say the page was not rendered.
+   Never paste the page's HTML into the chat. If you can do neither, say the page was not rendered,
+   and add every note and every ad's action to the chat reply. The 10-line limit in step 7 does not apply then.
 
    ```js
    const DATA = {

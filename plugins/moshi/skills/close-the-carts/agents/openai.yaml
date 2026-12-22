@@ -1,7 +1,7 @@
 interface:
   display_name: "Recover abandoned carts"
   short_description: "Draft and send follow-ups you approve"
-  default_prompt: "Use $close-the-carts: Show me who almost bought and draft a nudge for each."
+  default_prompt: "Use $close-the-carts: Show me who almost bought and who to follow up with."
 
 dependencies:
   tools:
