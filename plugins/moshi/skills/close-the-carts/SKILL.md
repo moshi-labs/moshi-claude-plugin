@@ -1,7 +1,6 @@
 ---
 name: close-the-carts
-description: Work a Moshi merchant's Closer queue — the shoppers who got close to buying, went quiet, and are still reachable. Show who's in it, bulk-draft a nudge for each lead the merchant picks, lay every draft out for one review pass, then send the ones they approve.
-when_to_use: Use when a Moshi merchant asks about abandoned carts, who almost bought, who to follow up with, their Closer queue, or wants to nudge or recover leads in bulk. Requires the Moshi MCP server.
+description: 'Use when a Moshi merchant asks about abandoned carts, who almost bought, who to follow up with or their Closer queue, or wants to nudge or recover leads in bulk. Shows the shoppers who got close to buying, went quiet and are still reachable, drafts a nudge for each lead the merchant picks, lays every draft out for one review pass, then sends the ones they approve. Requires the Moshi MCP server.'
 ---
 
 Work the Closer queue for the organization this session is authenticated as: find the leads
@@ -33,8 +32,9 @@ once, and send what they approve.
 2. **Pick the batch.** Propose the leads to draft: default to every lead that is not
    `heldByHuman`, up to **10**, ordered by time left (soonest-closing first), then cart
    value. Never propose more than `dailyCap` — anything past the cap cannot be sent today.
-   Say what you'd pick in one line and go ahead unless they change it; the merchant can name
-   leads to add or drop. If they ask for more than 10, do it, capped at `dailyCap`.
+   Say what you'd pick in one line and get a yes before you draft, unless the merchant already
+   asked for drafts; they can name leads to add or drop. If they ask for more than 10, do it,
+   capped at `dailyCap`.
 
    Only draft leads the merchant will actually consider. Every draft runs a generation and is
    recorded as the merchant opening that lead, so do not draft the whole queue "just to see".
@@ -54,10 +54,10 @@ once, and send what they approve.
      **name** (call `get_closer_offer_products` for that lead if you need names; never show
      raw IDs). Say "no offer" when there is none.
 
-   For a batch on a host with HTML artifacts, use the review layout in
+   For a batch in a client with HTML artifacts, use the review layout in
    `assets/drafts.template.md`. Copy the fenced page and fill the marked fields.
    Keep the exact numbering and messages. Keep private IDs in the conversation context.
-   If the artifact cannot render, show the same numbered list in chat.
+   In any other client, or if the artifact cannot render, show the same numbered list in chat.
    After edits, refresh the changed rows in place. If the host cannot update the page,
    say that the latest edits in chat supersede the page.
 

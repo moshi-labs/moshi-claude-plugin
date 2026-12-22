@@ -1,7 +1,6 @@
 ---
 name: scale-or-kill
-description: Decide which of a merchant's live Meta ads to scale, keep testing or cut, using two charts read together — spend vs CPA with 90%-confidence kill and scale curves around a target CPA, and CPMr (cost to reach 1,000 people) vs CPA split at the account's medians into efficient growth, reach play, precision and kill candidate. Delivered as a one-page artifact with an action for every ad. Read-only.
-when_to_use: Use when a Moshi merchant asks which ads to scale or kill, which ads to cut or raise budget on, whether an ad has had enough spend to judge, how their ads stack up against a target CPA, or for a scale/kill or CPMr chart. Read-only; it changes no budget and pauses nothing. Requires the Moshi MCP server.
+description: 'Use when a Moshi merchant asks which ads to scale or kill, which ads to cut or raise budget on, whether an ad has had enough spend to judge, how their ads stack up against a target CPA, or for a scale/kill or CPMr chart. Delivers a one-page report with an action for every live Meta ad, from two charts read together: spend vs CPA with 90%-confidence kill and scale curves around a target CPA, and CPMr (cost to reach 1,000 people) vs CPA split into efficient growth, reach play, precision and kill candidate. Read-only; it changes no budget and pauses nothing. Requires the Moshi MCP server.'
 ---
 
 Sort every ad the merchant is running into **scale**, **test** or **kill**, and tell them what
@@ -39,8 +38,8 @@ in Ads Manager.
    - A big account won't fit in one call. Call with `maxAds: 0` first to list the ad sets,
      then page through them with `adsetIds` in batches the tool accepts.
    - Keep ads with `metrics.spend > 0`. From each ad take `adId`, `adName`, the campaign's
-     `campaignName`, `owner`, `effectiveStatus`, `metrics.spend`, `metrics.reach` and
-     `metrics.purchases`.
+     `campaignName` and `status`, and the ad's `owner`, `effectiveStatus`, `metrics.spend`,
+     `metrics.reach` and `metrics.purchases`.
    - If `counts.adsOverMaxAds` is above 0, narrow by `campaignIds` and call again rather than
      judging a partial account. If you still can't cover it all, say how many ads are missing.
    - Money is in `account.currency`. Never assume USD.
@@ -76,8 +75,9 @@ in Ads Manager.
    - **Precision**: high CPMr, low CPA
    - **Kill candidate**: high CPMr, high CPA
 
-5. **Combine them into one action per live ad** (`effectiveStatus` ACTIVE; anything else is
-   "already off"):
+5. **Combine them into one action per live ad.** An ad is live only when its `effectiveStatus`
+   and its campaign's `status` are both ACTIVE. Anything else is "already off", even when the ad
+   itself reads ACTIVE, so never tell the merchant to scale or cut it:
    - Scale + efficient growth → scale faster than usual, +15–25%.
    - Scale + precision → the normal +5–15%, and watch that CPA holds as spend climbs.
    - Scale + anything else → +5–15%.
@@ -95,8 +95,10 @@ in Ads Manager.
    `const DATA = {...};` block. If you can write files, write the fenced HTML to an `.html` file
    and edit that. The page draws both charts with Apache ECharts 5.5.0, loaded from cdnjs, with linked hover,
    click-to-select, zoom on the spend axis and box-select. It computes the zones, groups, curves, tiles and action table from the raw ad
-   rows. Don't pre-compute them into DATA. Publish the whole template, with your DATA block, as
-   an artifact.
+   rows. Don't pre-compute them into DATA. Deliver the whole page
+   as an artifact if the client has them, otherwise as an `.html` file the merchant can download.
+   Never paste the page's HTML into the chat. If you can do neither, say the page was not rendered,
+   and add every note and every ad's action to the chat reply. The 10-line limit in step 7 does not apply then.
 
    ```js
    const DATA = {
@@ -108,7 +110,8 @@ in Ads Manager.
      bumpPct: 15,
      summary: "2–3 sentences: how many to scale, how many to cut, and the one move that matters most.",
      notes: ["every flag, exclusion and caveat, one per entry"],
-     ads: [{ id, name, campaign, adset, adsetId, owner, status, spend, reach, purchases }],
+     // status: the ad's effectiveStatus. campaignStatus: its campaign's status, copied as returned.
+     ads: [{ id, name, campaign, campaignStatus, adset, adsetId, owner, status, spend, reach, purchases }],
      adsets: [{ adsetId, adsetName, campaignName, objective, owner, effectiveStatus,
                 optimizationGoal, attributionSpec, bidStrategy, dailyBudget,
                 campaignDailyBudget, learningPhase }]   // copied as returned; null when absent
@@ -139,6 +142,9 @@ in Ads Manager.
 
 ## Edge cases
 
+- **An ad reads ACTIVE in a paused campaign**: it is off. The page lists it under "Already off"
+  and leaves it out of the live counts. This is common after a sale ends. If most of the
+  account's scale signals are in paused campaigns, say so in `notes` as past performance.
 - **No sales campaigns** in the window: stop and say so. Don't fall back to lead or traffic
   campaigns.
 - **An ad's status disagrees with its ad set's** (the ad reads ACTIVE, its ad set reads PAUSED,

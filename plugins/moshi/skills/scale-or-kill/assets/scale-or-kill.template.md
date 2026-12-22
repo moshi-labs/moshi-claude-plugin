@@ -1,6 +1,6 @@
 # the scale-or-kill report template
 
-The page for the scale-or-kill report. To render it, copy everything inside the fenced block below, exactly as it is, into a new HTML artifact. Then replace only the `const DATA = {...};` block, as SKILL.md describes. Leave the rest of the page as it is.
+The page for the scale-or-kill report. To render it, copy everything inside the fenced block below, exactly as it is, into a new HTML artifact or `.html` file. Then replace only the `const DATA = {...};` block, as SKILL.md describes. Leave the rest of the page as it is.
 
 ````html
 <!doctype html>
@@ -86,7 +86,10 @@ const DATA = {
   // Target-independent facts about each ad.
   const ads = (D.ads || []).filter(a => +a.spend > 0).map((a, i) => {
     const k = Math.max(0, Math.floor(+a.purchases || 0)), spend = +a.spend, reach = +a.reach || 0;
-    return { ...a, i: i + 1, k, spend, reach, cpa: k > 0 ? spend / k : null, cpmr: reach > 0 ? spend / reach * 1000 : null, live: String(a.status || "").toUpperCase() === "ACTIVE" };
+    // An ad can read ACTIVE while its campaign is paused. It is not delivering, so it is not live.
+    const status = String(a.status || "").toUpperCase(), camp = String(a.campaignStatus || "").toUpperCase(), campOff = !!camp && camp !== "ACTIVE";
+    const off = status !== "ACTIVE" ? status.toLowerCase().replace(/_/g, " ") || "status not read" : campOff ? `campaign ${camp.toLowerCase().replace(/_/g, " ")}` : null;
+    return { ...a, i: i + 1, k, spend, reach, cpa: k > 0 ? spend / k : null, cpmr: reach > 0 ? spend / reach * 1000 : null, off, live: !off };
   });
   const median = xs => { const s = xs.slice().sort((a, b) => a - b), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
   const grouped = ads.filter(a => a.cpa != null && a.cpmr != null);
@@ -125,7 +128,7 @@ const DATA = {
     ads.forEach(a => {
       a.zone = zoneAt(a.spend, a.k, T); a.zoneBumped = zoneAt(a.spend, a.k, T * (1 + BUMP));
       let act, sec;
-      if (!a.live) { act = "Already off"; sec = "off"; }
+      if (!a.live) { act = `Already off: ${a.off}`; sec = "off"; }
       else if (a.zone === "scale") {
         sec = "scale";
         act = a.group === "eff" ? "Scale faster: +15–25% now" : a.group === "prec" ? "Scale +5–15%, watch CPA as spend climbs" : "Scale +5–15%";
@@ -239,7 +242,7 @@ const DATA = {
       : a.zone === "scale" ? `With ${a.k} purchases, an ad is a scale while it has spent ${money(scaleAt)} or less at a ${money(T)} target. This one has spent ${money(a.spend)}.`
       : `With ${a.k} purchase${a.k === 1 ? "" : "s"}, it turns into a kill at ${money(killAt)} of spend${scaleAt ? ` and stays a scale only at ${money(scaleAt)} or less` : a.k < MIN_SCALE ? `; it needs ${MIN_SCALE} purchases before it can be a scale` : ""}. It has spent ${money(a.spend)}, so the evidence isn't in yet.`;
     const kv = (k, v) => `<div><small>${k}</small><b>${v}</b></div>`;
-    return `<section class="card det"><div class="dh"><div><h3>${esc(a.name)}</h3><p class="sub">${esc(a.adset || "")}${a.campaign ? " · " + esc(a.campaign) : ""}${a.owner === "moshi" ? " · Moshi" : ""} · ${a.live ? "live" : "off (" + esc(String(a.status || "").toLowerCase()) + ")"}</p></div><button class="chip" id="unpick" aria-label="Clear selection">✕</button></div>
+    return `<section class="card det"><div class="dh"><div><h3>${esc(a.name)}</h3><p class="sub">${esc(a.adset || "")}${a.campaign ? " · " + esc(a.campaign) : ""}${a.owner === "moshi" ? " · Moshi" : ""} · ${a.live ? "live" : "off (" + esc(a.off) + ")"}</p></div><button class="chip" id="unpick" aria-label="Clear selection">✕</button></div>
       <div class="kv">${kv("Spend", money(a.spend))}${kv("Purchases", a.k)}${kv("CPA", money(a.cpa))}${kv("CPMr", money(a.cpmr))}${kv("Reach", num(a.reach))}${kv("Zone", zp(a.zone))}${kv("Group", a.group ? GROUP[a.group] : "—")}</div>
       ${a.conflict ? `<p class="cf">Status unclear: this ad reads active but its ad set reads ${esc(a.conflict.toLowerCase().replace(/_/g, " "))}. Moshi's synced copy may be behind; check it in Ads Manager.</p>` : ""}<p><b>${esc(a.act)}.</b> <span class="sub">${esc(why)}</span></p>${st ? `<p class="sub">Set up: ${esc(setupLine(st))}${st.budget ? " · " + esc(st.budget) : ""}</p>` : ""}</section>`;
   }

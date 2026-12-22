@@ -1,0 +1,12 @@
+interface:
+  display_name: "Scale or kill"
+  short_description: "Decide which ads to scale or cut"
+  default_prompt: "Use $scale-or-kill: Which of my ads should I scale and which should I cut?"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "moshi"
+      description: "Moshi MCP server: read-only ad account data"
+      transport: "streamable_http"
+      url: "https://mcp.moshi.ai/mcp"

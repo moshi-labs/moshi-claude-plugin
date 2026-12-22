@@ -1,7 +1,6 @@
 ---
 name: plan-next-flows
-description: Plan the next Moshi flows to run inside one of a merchant's existing Meta campaigns, and deliver it as a one-pager. Sizes a new Moshi ad set to the campaign's typical ad set, then picks the merchant's proven ads that look most like what has already worked for Moshi in DM, with the evidence, the flow each maps to, the setup constraints and the decisions to settle first. Read-only.
-when_to_use: Use when someone asks which Moshi flows to run next inside a specific campaign (often the merchant's top-of-funnel or prospecting campaign), wants a one-pager or plan for the next Moshi ad set, or wants to pick ads based on how earlier Moshi ads and DM vs website tests performed. Read-only; it creates nothing. Requires the Moshi MCP server.
+description: 'Use when someone asks which Moshi flows to run next inside a specific campaign (often the merchant''s top-of-funnel or prospecting campaign), wants a one-pager or plan for the next Moshi ad set, or wants to pick ads based on how earlier Moshi ads and DM vs website tests performed. Sizes a new Moshi ad set to the campaign''s typical ad set, then picks the merchant''s proven ads that look most like what has already worked for Moshi in DM, with the evidence, the flow each maps to, the setup constraints and the decisions to settle first. Read-only; it creates nothing. Requires the Moshi MCP server.'
 ---
 
 Plan a new Moshi ad set inside one of the merchant's own Meta campaigns, and hand back a
@@ -105,8 +104,10 @@ an explicit go-ahead, through `scale-what-works` (see "After the plan").
    - overlap with Moshi tests already running on the same audience.
 
 9. **Render.** Copy the HTML in `assets/next-flows.template.md` and replace only the `const DATA = {...};`
-   block, following "DATA" below. If you can write files, write the fenced HTML to an `.html` file and edit that. If not, emit the
-   whole template with your DATA block, as an artifact.
+   block, following "DATA" below. If you can write files, write the fenced HTML to an `.html` file and edit that. Deliver
+   the whole page as an artifact if the client has them, otherwise as an `.html` file the merchant can download.
+   Never paste the page's HTML into the chat. If you can do neither, say the page was not rendered,
+   and add the setup notes, the bench and the left-out ads to the chat reply.
 
 10. **Reply in chat** with four short parts:
     - the campaign and N, and why N;
