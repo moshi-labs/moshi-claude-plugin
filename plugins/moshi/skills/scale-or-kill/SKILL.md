@@ -38,8 +38,8 @@ in Ads Manager.
    - A big account won't fit in one call. Call with `maxAds: 0` first to list the ad sets,
      then page through them with `adsetIds` in batches the tool accepts.
    - Keep ads with `metrics.spend > 0`. From each ad take `adId`, `adName`, the campaign's
-     `campaignName`, `owner`, `effectiveStatus`, `metrics.spend`, `metrics.reach` and
-     `metrics.purchases`.
+     `campaignName` and `status`, and the ad's `owner`, `effectiveStatus`, `metrics.spend`,
+     `metrics.reach` and `metrics.purchases`.
    - If `counts.adsOverMaxAds` is above 0, narrow by `campaignIds` and call again rather than
      judging a partial account. If you still can't cover it all, say how many ads are missing.
    - Money is in `account.currency`. Never assume USD.
@@ -75,8 +75,9 @@ in Ads Manager.
    - **Precision**: high CPMr, low CPA
    - **Kill candidate**: high CPMr, high CPA
 
-5. **Combine them into one action per live ad** (`effectiveStatus` ACTIVE; anything else is
-   "already off"):
+5. **Combine them into one action per live ad.** An ad is live only when its `effectiveStatus`
+   and its campaign's `status` are both ACTIVE. Anything else is "already off", even when the ad
+   itself reads ACTIVE, so never tell the merchant to scale or cut it:
    - Scale + efficient growth → scale faster than usual, +15–25%.
    - Scale + precision → the normal +5–15%, and watch that CPA holds as spend climbs.
    - Scale + anything else → +5–15%.
@@ -109,7 +110,8 @@ in Ads Manager.
      bumpPct: 15,
      summary: "2–3 sentences: how many to scale, how many to cut, and the one move that matters most.",
      notes: ["every flag, exclusion and caveat, one per entry"],
-     ads: [{ id, name, campaign, adset, adsetId, owner, status, spend, reach, purchases }],
+     // status: the ad's effectiveStatus. campaignStatus: its campaign's status, copied as returned.
+     ads: [{ id, name, campaign, campaignStatus, adset, adsetId, owner, status, spend, reach, purchases }],
      adsets: [{ adsetId, adsetName, campaignName, objective, owner, effectiveStatus,
                 optimizationGoal, attributionSpec, bidStrategy, dailyBudget,
                 campaignDailyBudget, learningPhase }]   // copied as returned; null when absent
@@ -140,6 +142,9 @@ in Ads Manager.
 
 ## Edge cases
 
+- **An ad reads ACTIVE in a paused campaign**: it is off. The page lists it under "Already off"
+  and leaves it out of the live counts. This is common after a sale ends. If most of the
+  account's scale signals are in paused campaigns, say so in `notes` as past performance.
 - **No sales campaigns** in the window: stop and say so. Don't fall back to lead or traffic
   campaigns.
 - **An ad's status disagrees with its ad set's** (the ad reads ACTIVE, its ad set reads PAUSED,
