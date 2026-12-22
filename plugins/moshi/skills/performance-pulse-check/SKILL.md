@@ -1,7 +1,6 @@
 ---
 name: performance-pulse-check
-description: Read a Moshi merchant's whole Meta ad account like a senior performance marketer and deliver a pulse-check report on how their Moshi ads are doing, judged by campaign age, objective and fair comparisons. Use when a Moshi merchant asks how their ads are doing or whether Moshi is working.
-when_to_use: Use when a Moshi merchant asks "how are my ads doing", "is Moshi working", "pulse check", "should I keep spending on Moshi", "should I kill Moshi", "my ROAS looks low", "why did my CPA go up", "compare Moshi to my other ads", or for day-one or week-one results. Also for scheduled runs. Read-only. Needs only the Moshi MCP server, which serves the whole Meta ad account from Moshi's synced copy.
+description: 'Use when a Moshi merchant asks "how are my ads doing", "is Moshi working", "pulse check", "should I keep spending on Moshi", "should I kill Moshi", "my ROAS looks low", "why did my CPA go up" or "compare Moshi to my other ads", wants day-one or week-one results, or on a scheduled run. Reads the whole Meta ad account like a senior performance marketer and delivers a report on how their Moshi ads are doing, judged by campaign age, objective and fair comparisons. Read-only. Needs only the Moshi MCP server, which serves the whole Meta ad account from Moshi''s synced copy.'
 ---
 
 # Performance pulse check
@@ -70,8 +69,10 @@ allows, and how to say it.
 9. **Render.** Copy the HTML in `assets/pulse-check.template.md` and replace only the
    `const DATA = {...};` block in its last script (a split test adds one
    script after it: see Split tests). If you can write files,
-   write the fenced HTML to an `.html` file and edit that. If not, emit the whole template unchanged with your DATA
-   block, as an artifact. If the report shows a "data check" banner, fix
+   write the fenced HTML to an `.html` file and edit that. Deliver the whole page, unchanged except for DATA,
+   as an artifact if the client has them, otherwise as an `.html` file the merchant can download.
+   Never paste the page's HTML into the chat. If you can do neither, give the chat answer and say the page was not rendered.
+   If the report shows a "data check" banner, fix
    DATA and render again.
 10. **Reply in chat** with the answer shape below.
 
@@ -109,7 +110,8 @@ Your chat reply has these parts, in this order:
    number you cited, in plain words. The report prints neither. In a
    baseline window, one line says Moshi's own counts cover
    `moshiWindow`, since Moshi's tools can't cut out a past week.
-6. **The report**, as the artifact.
+6. **The report**, as the artifact or file, or one line saying it was not
+   rendered.
 
 ## Hard rules
 

@@ -1,6 +1,6 @@
 # the pulse-check report template
 
-The page for the pulse-check report. To render it, copy everything inside the fenced block below, exactly as it is, into a new HTML artifact. Then replace only the `const DATA = {...};` block, as SKILL.md describes. Leave the rest of the page as it is.
+The page for the pulse-check report. To render it, copy everything inside the fenced block below, exactly as it is, into a new HTML artifact or `.html` file. Then replace only the `const DATA = {...};` block, as SKILL.md describes. Leave the rest of the page as it is.
 
 ````html
 <!doctype html>

@@ -1,7 +1,6 @@
 ---
 name: weekly-newsletter
-description: Write a Moshi merchant's weekly newsletter as an artifact from one batch of reads — the week at a glance with changes from the prior period, top conversations, Closer wins and missed leads, and the next ad to launch. Read-only.
-when_to_use: Use when a Moshi merchant, or a scheduled Cowork run, asks for a weekly newsletter, a weekly recap or digest, or how the week went. With no dates it covers the last completed Monday-to-Sunday week in UTC, so it runs unattended. Requires the Moshi MCP server.
+description: 'Use when a Moshi merchant, or a scheduled or unattended run, asks for a weekly newsletter, a weekly recap or digest, or how the week went. With no dates it covers the last completed Monday-to-Sunday week in UTC. Writes the newsletter from one batch of reads: the week at a glance with changes from the prior period, top conversations, Closer wins and missed leads, and the next ad to launch. Read-only. Requires the Moshi MCP server.'
 ---
 
 Write the weekly Moshi newsletter for the organization this session is authenticated as. Cover the window the merchant named. If they named none, which is always the case on a scheduled run, cover the last completed Monday-to-Sunday week in UTC: `periodEnd` is the latest Sunday before today (yesterday when today is Monday, 7 days back when today is Sunday), and `periodStart` is the Monday 6 days before it. Both days are included. The **prior period** is the same number of days ending the day before `periodStart` (for a week, the Monday-to-Sunday before it). No tool picks these dates for you: work all four out from today's date in UTC, not local time, before the first read, and write them down. After the reads, check that the current read's `window.since` and `window.displayUntil` equal the window you asked for, and the prior read's equal the prior period; if either differs, stop and report it rather than write the newsletter. The reader is the merchant: a busy owner who wants to know how the week went, which shoppers are worth a message today, and what to do next.
@@ -64,7 +63,7 @@ Write to the merchant the way a sharp colleague would: plain words, short senten
 - Then `windowClosed.count` leads worth `windowClosed.cartValue` whose reply window has closed, and `noLongerEligible.count` that no longer qualify for a nudge.
 - A cart value is a floor ("at least") when its `cartValueUnknownCount` is above 0.
 
-**4. Next ad to launch**: 1 to 3 ads from `get_ad_shortlist`, the ones whose ids are in `suggested`, in that order, each with CPA and ROAS labelled with the shortlist's own window (rule 9), and the call to action "run Scale what works" (`/scale_what_works`, or the `scale-what-works` skill). If `suggested` is empty, leave the section out and say why in one line (`note` when present).
+**4. Next ad to launch**: 1 to 3 ads from `get_ad_shortlist`, the ones whose ids are in `suggested`, in that order, each with CPA and ROAS labelled with the shortlist's own window (rule 9), and the call to action "run Scale what works" (the `scale-what-works` skill). If `suggested` is empty, leave the section out and say why in one line (`note` when present).
 
 **5. What's next**: 2 or 3 moves, each naming the figure behind it.
 
@@ -83,4 +82,4 @@ The week is quiet when the current read has zero spend, `conversations.leadPopul
 - `get_closer_queue`'s `total` is exact even though you read only 1 row.
 - `stillReachable.topLeads` holds only the top few leads; `stillReachable.count` is the full count.
 
-Design it cleanly: stat tiles, restrained color, readable in light and dark, and short enough to read in two minutes. Produce it as an artifact.
+Design it cleanly: stat tiles, restrained color, readable in light and dark, and short enough to read in two minutes. Deliver it as an artifact if the client has them, otherwise as an `.html` file the merchant can download. If you can do neither, write it in chat as Markdown.

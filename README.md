@@ -20,11 +20,11 @@ provides:
 - **Two guided workflows**, as MCP prompts: `flow_status_report` and `scale_what_works`
 
 **2. Six skills** — longer playbooks that travel with the plugin, so Claude Code, Claude
-Desktop and Claude.ai all get them:
+Desktop, Claude.ai and Codex all get them:
 
 - `scale-what-works` — the "which ads should I run next" conversation.
-- `weekly-newsletter` — a weekly newsletter for the merchant, which a Cowork `/schedule`
-  run can write unattended.
+- `weekly-newsletter` — a weekly newsletter for the merchant, which a scheduled
+  run, such as a Cowork `/schedule`, can write unattended.
 - `performance-pulse-check` — the "how are my Moshi ads doing" report. It reads the whole
   Meta ad account, leads with Moshi's biggest campaign, judges it by its age and objective,
   and compares it with the merchant's own launches and the campaigns they are running. When
@@ -52,7 +52,8 @@ still get the reporting and Closer tools they read.
 |---|---|---|
 | Claude Code | Tools + prompts + skills | [Claude Code](#claude-code) |
 | Claude Desktop, Claude.ai, Cowork | Tools + prompts + skills | [Claude Desktop and Claude.ai](#claude-desktop-and-claudeai) |
-| ChatGPT | Tools | [ChatGPT](#chatgpt) |
+| Codex | Tools + skills | [Codex](#codex) |
+| ChatGPT | Tools, plus skills from the OpenAI package | [ChatGPT](#chatgpt) |
 | Cursor, VS Code, other MCP clients | Tools + prompts | [Other MCP clients](#other-mcp-clients) |
 
 ## Before you start
@@ -126,6 +127,16 @@ composer, not in the tools list.
 The desktop app only starts connectors at launch. Quit it fully and reopen if Moshi doesn't
 show up.
 
+## Codex
+
+```bash
+codex plugin marketplace add moshi-labs/moshi-claude-plugin
+codex plugin add moshi@moshi
+```
+
+Name the skill with `$`, or pick it from `/skills`. Recent Codex versions match a plain question to a
+skill less often.
+
 ## ChatGPT
 
 Available on Plus, Pro, Business, Enterprise and Education accounts, on the web.
@@ -142,6 +153,8 @@ the Moshi server ships new tools, hit **Refresh** on the app to pull them in.
 
 ChatGPT surfaces MCP tools but not MCP prompts, so ask for a report in your own words rather
 than looking for a `/flow_status_report` command.
+
+The skills come in the OpenAI package. Maintainers build it with `scripts/build-openai-zip.sh`.
 
 ## Other MCP clients
 
@@ -204,8 +217,8 @@ plugins/moshi/
 evals/performance-pulse-check/    synthetic fixtures, rubric and template source (not shipped)
 ```
 
-Maintainers: bump the version in **both** `marketplace.json` and `plugin.json` — they have to
-agree. `claude plugin validate .` checks the manifests, and `claude plugin tag plugins/moshi`
+Maintainers: bump the version in all four places: twice in `.claude-plugin/marketplace.json`,
+and in both `plugin.json` files under `plugins/moshi/`. They have to agree. `claude plugin validate .` checks the manifests, and `claude plugin tag plugins/moshi`
 cuts the release tag once they do.
 
 Before a release, run `node scripts/check-tool-refs.mjs --mcp ../moshi-mcp`. It fails when a

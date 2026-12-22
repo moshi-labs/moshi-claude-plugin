@@ -1,0 +1,12 @@
+interface:
+  display_name: "Weekly newsletter"
+  short_description: "Write a recap of your week on Moshi"
+  default_prompt: "Use $weekly-newsletter: Write my Moshi newsletter for last week."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "moshi"
+      description: "Moshi MCP server: read-only performance, conversation and Closer data"
+      transport: "streamable_http"
+      url: "https://mcp.moshi.ai/mcp"

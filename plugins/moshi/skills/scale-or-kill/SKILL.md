@@ -1,7 +1,6 @@
 ---
 name: scale-or-kill
-description: Decide which of a merchant's live Meta ads to scale, keep testing or cut, using two charts read together — spend vs CPA with 90%-confidence kill and scale curves around a target CPA, and CPMr (cost to reach 1,000 people) vs CPA split at the account's medians into efficient growth, reach play, precision and kill candidate. Delivered as a one-page artifact with an action for every ad. Read-only.
-when_to_use: Use when a Moshi merchant asks which ads to scale or kill, which ads to cut or raise budget on, whether an ad has had enough spend to judge, how their ads stack up against a target CPA, or for a scale/kill or CPMr chart. Read-only; it changes no budget and pauses nothing. Requires the Moshi MCP server.
+description: 'Use when a Moshi merchant asks which ads to scale or kill, which ads to cut or raise budget on, whether an ad has had enough spend to judge, how their ads stack up against a target CPA, or for a scale/kill or CPMr chart. Delivers a one-page report with an action for every live Meta ad, from two charts read together: spend vs CPA with 90%-confidence kill and scale curves around a target CPA, and CPMr (cost to reach 1,000 people) vs CPA split into efficient growth, reach play, precision and kill candidate. Read-only; it changes no budget and pauses nothing. Requires the Moshi MCP server.'
 ---
 
 Sort every ad the merchant is running into **scale**, **test** or **kill**, and tell them what
@@ -95,8 +94,9 @@ in Ads Manager.
    `const DATA = {...};` block. If you can write files, write the fenced HTML to an `.html` file
    and edit that. The page draws both charts with Apache ECharts 5.5.0, loaded from cdnjs, with linked hover,
    click-to-select, zoom on the spend axis and box-select. It computes the zones, groups, curves, tiles and action table from the raw ad
-   rows. Don't pre-compute them into DATA. Publish the whole template, with your DATA block, as
-   an artifact.
+   rows. Don't pre-compute them into DATA. Deliver the whole page
+   as an artifact if the client has them, otherwise as an `.html` file the merchant can download.
+   Never paste the page's HTML into the chat. If you can do neither, give the chat answer and say the page was not rendered.
 
    ```js
    const DATA = {

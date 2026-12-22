@@ -1,0 +1,12 @@
+interface:
+  display_name: "Recover abandoned carts"
+  short_description: "Draft and send follow-ups you approve"
+  default_prompt: "Use $close-the-carts: Show me who almost bought and draft a nudge for each."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "moshi"
+      description: "Moshi MCP server: the Closer queue, nudge drafts and sends"
+      transport: "streamable_http"
+      url: "https://mcp.moshi.ai/mcp"

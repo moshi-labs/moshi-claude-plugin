@@ -1,0 +1,12 @@
+interface:
+  display_name: "Ad performance pulse check"
+  short_description: "See how your Moshi ads are doing"
+  default_prompt: "Use $performance-pulse-check: How are my Moshi ads doing?"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "moshi"
+      description: "Moshi MCP server: read-only ad account and performance data"
+      transport: "streamable_http"
+      url: "https://mcp.moshi.ai/mcp"

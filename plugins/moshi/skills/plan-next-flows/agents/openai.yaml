@@ -1,0 +1,12 @@
+interface:
+  display_name: "Plan the next flows"
+  short_description: "Plan the next Moshi ad set"
+  default_prompt: "Use $plan-next-flows: Which Moshi flows should I run next in my prospecting campaign?"
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "moshi"
+      description: "Moshi MCP server: read-only ad account, flow and product data"
+      transport: "streamable_http"
+      url: "https://mcp.moshi.ai/mcp"
