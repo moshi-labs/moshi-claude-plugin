@@ -15,5 +15,8 @@ One plugin, two packages, shared skills:
   Give a fallback. Name other skills by name.
 - Never tell the model to paste a page's HTML into the chat.
 - A skill that writes asks the merchant first.
+- Keep image and font files out of `plugins/moshi/`. The Claude directory refuses every text
+  change in a plugin that ships one. The OpenAI icon is `openai/icon.png`, and
+  `scripts/build-openai-zip.sh` adds it to that package.
 
 Release steps are in README.md, under Repo layout.
