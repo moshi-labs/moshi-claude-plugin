@@ -53,13 +53,13 @@ question.
 
 ## What each stage can judge
 
-| Stage | Judge | Never judge yet |
+|Stage|Judge|Never judge yet|
 |---|---|---|
-| Day 1–3 | delivery, CTR, CPC, chat-start rate, which creative Meta favors | ROAS, CPA, purchases, order value |
-| Day 4–7 | cost per chat, chat → product view, contacts captured, first carts, budget shifts between creatives | a ROAS verdict |
-| Day 8–14 | a first CPA and ROAS read (Sales only) against the merchant's launches at the same day; delayed conversions | account lift, halo |
-| Day 15–30 | fatigue, frequency, halo on retargeting (labeled directional) | — |
-| Day 31+ | a full verdict: scale, change creative, or cut | — |
+|Day 1–3|delivery, CTR, CPC, chat-start rate, which creative Meta favors|ROAS, CPA, purchases, order value|
+|Day 4–7|cost per chat, chat → product view, contacts captured, first carts, budget shifts between creatives|a ROAS verdict|
+|Day 8–14|a first CPA and ROAS read (Sales only) against the merchant's launches at the same day; delayed conversions|account lift, halo|
+|Day 15–30|fatigue, frequency, halo on retargeting (labeled directional)|—|
+|Day 31+|a full verdict: scale, change creative, or cut|—|
 
 An engagement campaign never gets a CPA or ROAS gate. Its day 8 gate is a
 read on cost per chat, carts and delayed orders.
@@ -83,12 +83,12 @@ A change that has not reached its readable date is a reason not to judge.
 The report no longer lists changes, so your reply names each one that has
 not reached its readable date.
 
-| `kind` | Readable after |
+|`kind`|Readable after|
 |---|---|
-| `significant_edit`, `budget_major`, `new_ad`, `targeting`, `optimization` | learning restarts: 3 days for delivery, 7 days for CPA |
-| `budget_minor` | 3 days |
-| `status` | 3 days |
-| `agent_knowledge`, `offer` | 5 days of chats |
+|`significant_edit`, `budget_major`, `new_ad`, `targeting`, `optimization`|learning restarts: 3 days for delivery, 7 days for CPA|
+|`budget_minor`|3 days|
+|`status`|3 days|
+|`agent_knowledge`, `offer`|5 days of chats|
 
 List every change after the first Moshi launch. The launch itself is not
 a change. In a baseline window, list the newest Moshi ad set's launch as

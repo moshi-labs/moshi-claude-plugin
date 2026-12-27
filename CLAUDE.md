@@ -19,5 +19,7 @@ One plugin, two packages, shared skills:
   change in a plugin that ships one. The OpenAI icon is `openai/icon.png`, and
   `scripts/build-openai-zip.sh` adds it to that package.
   Codex installs from this repo show no icon, because Codex reads icons only from the plugin folder.
+- Keep the text in `plugins/moshi/` below the size of the last version the directory accepted, because it refuses a plugin that has
+  too much text to scan. That version is 0.15.1: 33,537 words and 286,509 bytes. 0.18.1 has 32,107 words and 271,983 bytes.
 
 Release steps are in README.md, under Repo layout.

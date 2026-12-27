@@ -1,0 +1,7 @@
+/* A still colour wash in the colours of the app look. It stands in for app-field.js: the Claude directory limits how much text
+   a plugin can ship. --field-wash comes from app.css, one value per theme. */
+html::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(172deg, transparent 32%, rgb(239 211 172 / var(--field-wash)) 46%, rgb(174 211 187 / var(--field-wash)) 57%,
+    rgb(144 194 221 / var(--field-wash)) 68%, rgb(190 167 231 / var(--field-wash)) 78%, transparent 94%);
+  -webkit-mask-image: radial-gradient(ellipse 42% 38% at 50% 48%, rgb(0 0 0 / .15) 15%, black 100%);
+  mask-image: radial-gradient(ellipse 42% 38% at 50% 48%, rgb(0 0 0 / .15) 15%, black 100%); }

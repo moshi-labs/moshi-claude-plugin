@@ -9,11 +9,16 @@ file. An output path ending in `.md` is wrapped in the Markdown template the plu
 node build.js ../../../plugins/moshi/skills/performance-pulse-check/assets/pulse-check.template.md 1
 ```
 
+The shipped file carries no data: its last script is `const DATA = null;`, which
+the skill replaces with its own DATA block (SKILL.md step 9). Opened as is, it
+shows a data-check banner that says the skill fills it.
+
 - `node build.js <out> 1` writes the unminified template.
-- `node build.js <out> "" <data.js>` renders a fixture's DATA block instead
-  of the built-in sample. For a gold, wrap it first:
+- `node build.js <out> 1 --sample` writes a preview with the sample DATA.
+- `node build.js <out> "" <data.js>` renders a fixture's DATA block instead.
+  For a gold, wrap it first:
   `{ printf 'const DATA = '; cat ../fixtures/day17-new-adset/expected-data.json; printf ';'; } > "$TMPDIR/day17.data.js"`.
-- The sample DATA lives in `build.js`; its daily rows are in `rows.txt`
+- The sample DATA lives in `sample.js`; its daily rows are in `rows.txt`
   (`gen.js` generated them).
 - `node check.js <data.js>` prints the data-check banner, the rendered text and
   the rendered HTML for one DATA file.
@@ -35,3 +40,9 @@ Rebuild both templates with the command above and `node ../../close-the-carts/bu
 
 The shipped template is now built unminified (`node build.js <out> 1`), so the
 scan can read every line of its code.
+
+The directory also refuses a plugin with too much text to scan. So the build
+drops `/* */` comments from CSS and whole-line `//` comments from the page, and
+keeps them in the sources. Write a comment on its own line: the build keeps a
+trailing one. `brand/wash.css` draws the ground as a still colour wash in place
+of `brand/app-field.js`.

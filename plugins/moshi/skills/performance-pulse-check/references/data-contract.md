@@ -20,27 +20,27 @@ Rules for every field:
 
 ## Top level
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `schemaVersion` | `1` | constant |
-| `merchant.name` | string | T1 `organization.name`, else the org name a Moshi tool returns |
-| `merchant.currency` | ISO code or null | T1 `account.currency`, null when it is null; in `moshi_only`, the Moshi org currency if a tool returns it, else null |
-| `merchant.timezone` | IANA name or null | T1 `account.timezone`, null when it is null; in `moshi_only`, the Moshi org timezone if returned, else null (the template then uses UTC and says so) |
-| `asOf` | timestamp | when you read the data |
-| `window.start`, `window.end` | date | the report window, both days included (see Report window): the 7 days before Moshi's newest ad set launched, when it launched in the last 7 days; otherwise the window `get_ad_performance` returns. Never T1's 30 days |
-| `window.partial` | boolean | `true` when `window.end` is today |
-| `window.before` | string or null | the id of the Moshi ad set whose launch ends a baseline window; null for any other window. The header names the ad set (check 16) |
-| `metaSyncedAt` | timestamp or null | when you ran T1 (Moshi's copy can be up to about 6 hours older); null in `moshi_only` |
-| `metaWindow` | `{ start, end }` or null | T1's `window.dateFrom` and `window.dateTo`, the dates every `metaSpend` covers; null in `moshi_only` |
-| `moshiWindow` | `{ start, end }` or null | `get_ad_performance`'s `window` (`since` to `displayUntil`), the dates every `moshi` count and the `chatters` cover. Required with `window.before`; leave it out when it equals `window` |
-| `mode` | `"full"` or `"moshi_only"` | `moshi_only` when T1 flags `no_synced_ads` or fails (see `meta-reads.md`) |
-| `mood` | optional | Older reports use this field for the avatar. The current report ignores it. |
-| `primaryCampaignId` | string or null | the Moshi campaign with the largest spend in the window (its daily `spend` rows inside `window`); the verdict is about it. Required whenever a Moshi campaign spent in the window: a missing or wrong one hides the verdict (check 13). Null in `moshi_only` or when no Moshi campaign spent |
-| `verdict.title` | string, ≤ 45 chars, or null | the report's h1: the read in a few plain words, such as "We're still learning, and so is Meta". Keep numbers for the headline; a token here resolves as it does in the headline. Null makes the headline the h1 |
-| `verdict.headline` | string, ≤ 90 chars | you write it, with tokens, about the primary campaign. It prints under the title |
-| `verdict.body` | string, 2–3 sentences | you write it, with tokens |
-| `chatters` | object or null | the people who messaged in `moshiWindow` (in `window` when there is none), for What messaging ads tell you (see `chatters` below). Null leaves the section out |
-| `dashboardUrl` | https URL or null | `get_closer_activity` → `organization.dashboardUrl`. The Respond to your Closers button opens `{dashboardUrl}/closer`. Null leaves the section out |
+|`schemaVersion`|`1`|constant|
+|`merchant.name`|string|T1 `organization.name`, else the org name a Moshi tool returns|
+|`merchant.currency`|ISO code or null|T1 `account.currency`, null when it is null; in `moshi_only`, the Moshi org currency if a tool returns it, else null|
+|`merchant.timezone`|IANA name or null|T1 `account.timezone`, null when it is null; in `moshi_only`, the Moshi org timezone if returned, else null (the template then uses UTC and says so)|
+|`asOf`|timestamp|when you read the data|
+|`window.start`, `window.end`|date|the report window, both days included (see Report window): the 7 days before Moshi's newest ad set launched, when it launched in the last 7 days; otherwise the window `get_ad_performance` returns. Never T1's 30 days|
+|`window.partial`|boolean|`true` when `window.end` is today|
+|`window.before`|string or null|the id of the Moshi ad set whose launch ends a baseline window; null for any other window. The header names the ad set (check 16)|
+|`metaSyncedAt`|timestamp or null|when you ran T1 (Moshi's copy can be up to about 6 hours older); null in `moshi_only`|
+|`metaWindow`|`{ start, end }` or null|T1's `window.dateFrom` and `window.dateTo`, the dates every `metaSpend` covers; null in `moshi_only`|
+|`moshiWindow`|`{ start, end }` or null|`get_ad_performance`'s `window` (`since` to `displayUntil`), the dates every `moshi` count and the `chatters` cover. Required with `window.before`; leave it out when it equals `window`|
+|`mode`|`"full"` or `"moshi_only"`|`moshi_only` when T1 flags `no_synced_ads` or fails (see `meta-reads.md`)|
+|`mood`|optional|Older reports use this field for the avatar. The current report ignores it.|
+|`primaryCampaignId`|string or null|the Moshi campaign with the largest spend in the window (its daily `spend` rows inside `window`); the verdict is about it. Required whenever a Moshi campaign spent in the window: a missing or wrong one hides the verdict (check 13). Null in `moshi_only` or when no Moshi campaign spent|
+|`verdict.title`|string, ≤ 45 chars, or null|the report's h1: the read in a few plain words, such as "We're still learning, and so is Meta". Keep numbers for the headline; a token here resolves as it does in the headline. Null makes the headline the h1|
+|`verdict.headline`|string, ≤ 90 chars|you write it, with tokens, about the primary campaign. It prints under the title|
+|`verdict.body`|string, 2–3 sentences|you write it, with tokens|
+|`chatters`|object or null|the people who messaged in `moshiWindow` (in `window` when there is none), for What messaging ads tell you (see `chatters` below). Null leaves the section out|
+|`dashboardUrl`|https URL or null|`get_closer_activity` → `organization.dashboardUrl`. The Respond to your Closers button opens `{dashboardUrl}/closer`. Null leaves the section out|
 
 The template picks the primary campaign the same way and checks your
 `primaryCampaignId` against it (check 13). Another Moshi campaign shows
@@ -91,13 +91,13 @@ cut out a past week. Read them as usual. Their dates go in `moshiWindow`,
 and the report prints them next to every Moshi count, so nothing claims a
 week it does not cover. Each part of the report reads one set of dates:
 
-| Part | Dates |
+|Part|Dates|
 |---|---|
-| The verdict's metric tokens, the overlap callout, the Spend and CTR tiles, Cost per ad chat on Meta's count, Same ads, the conversation rate, Meta's purchases in the funnel, your running campaigns | `window` |
-| What messaging ads tell you, the Chats and Contacts tiles, Cost per ad chat on Moshi's count (when Meta reports no chats), the funnel's Moshi counts, Moshi's chat orders | `moshiWindow` |
-| A launch comparison | each side's days 1 to N, with Moshi's day N no later than the window's last day |
-| Moshi's share of your spend, your order size | `metaWindow` |
-| Age, stage and gates | today (`asOf`) |
+|The verdict's metric tokens, the overlap callout, the Spend and CTR tiles, Cost per ad chat on Meta's count, Same ads, the conversation rate, Meta's purchases in the funnel, your running campaigns|`window`|
+|What messaging ads tell you, the Chats and Contacts tiles, Cost per ad chat on Moshi's count (when Meta reports no chats), the funnel's Moshi counts, Moshi's chat orders|`moshiWindow`|
+|A launch comparison|each side's days 1 to N, with Moshi's day N no later than the window's last day|
+|Moshi's share of your spend, your order size|`metaWindow`|
+|Age, stage and gates|today (`asOf`)|
 
 ## `campaigns[]`
 
@@ -126,22 +126,22 @@ Moshi's, `"top"` with ads and `"none"` without; an ad set takes its
 campaign's `"all"` or `"none"`, and under a `"top"` campaign it is `"top"`
 with ads and `"none"` without.
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `id`, `name` | string | campaign `campaignId`, `campaignName` |
-| `owner` | `"moshi"` or `"merchant"` | `"moshi"` when T1's `owner` is `moshi` or `mixed`, else `"merchant"`. T2 pulls only the Moshi ads of a `mixed` campaign |
-| `objective` | `"engagement"`, `"sales"` or `"other"` | see Objective mapping |
-| `metaObjective` | string | campaign `objective`, verbatim |
-| `budgetType` | `"CBO"` or `"ABO"` | `"CBO"` when the campaign has `dailyBudget` or `lifetimeBudget` |
-| `dailyBudget` | number or null | campaign `dailyBudget` ÷ 100 (CBO only; `meta-reads.md` covers currencies without cents) |
-| `status` | string | campaign `status`, verbatim |
-| `startTime` | date or null | the day of campaign `startTime`; null when it is missing or 1969-12-31 |
-| `adsPulled` | `"all"`, `"top"` or `"none"` | `"all"` when every ad set's ads came from T2 or T5; `"none"` when `ads` is empty in every ad set; else `"top"` |
-| `retargeting` | boolean | `true` when the name says retargeting (the tree carries no audience, so the name is all there is); else `false`. It only keeps a launch out of a launch comparison, where a warm audience would flatter it. A name can mislead (an "RTG" campaign can be mostly broad), so your running campaigns ignore the flag, and your reply never calls a campaign retargeting from its name |
-| `metaSpend` | number or null | every campaign, Moshi's too: T1 campaign `metrics.spend`, its spend over `metaWindow` |
-| `metaPurchases` | integer or null | every campaign: T1 campaign `metrics.purchases` over `metaWindow` |
-| `metaPurchaseValue` | number or null | every campaign: T1 campaign `metrics.purchaseValue` over `metaWindow` |
-| `adsets` | array | below |
+|`id`, `name`|string|campaign `campaignId`, `campaignName`|
+|`owner`|`"moshi"` or `"merchant"`|`"moshi"` when T1's `owner` is `moshi` or `mixed`, else `"merchant"`. T2 pulls only the Moshi ads of a `mixed` campaign|
+|`objective`|`"engagement"`, `"sales"` or `"other"`|see Objective mapping|
+|`metaObjective`|string|campaign `objective`, verbatim|
+|`budgetType`|`"CBO"` or `"ABO"`|`"CBO"` when the campaign has `dailyBudget` or `lifetimeBudget`|
+|`dailyBudget`|number or null|campaign `dailyBudget` ÷ 100 (CBO only; `meta-reads.md` covers currencies without cents)|
+|`status`|string|campaign `status`, verbatim|
+|`startTime`|date or null|the day of campaign `startTime`; null when it is missing or 1969-12-31|
+|`adsPulled`|`"all"`, `"top"` or `"none"`|`"all"` when every ad set's ads came from T2 or T5; `"none"` when `ads` is empty in every ad set; else `"top"`|
+|`retargeting`|boolean|`true` when the name says retargeting (the tree carries no audience, so the name is all there is); else `false`. It only keeps a launch out of a launch comparison, where a warm audience would flatter it. A name can mislead (an "RTG" campaign can be mostly broad), so your running campaigns ignore the flag, and your reply never calls a campaign retargeting from its name|
+|`metaSpend`|number or null|every campaign, Moshi's too: T1 campaign `metrics.spend`, its spend over `metaWindow`|
+|`metaPurchases`|integer or null|every campaign: T1 campaign `metrics.purchases` over `metaWindow`|
+|`metaPurchaseValue`|number or null|every campaign: T1 campaign `metrics.purchaseValue` over `metaWindow`|
+|`adsets`|array|below|
 
 Fill `metaSpend`, `metaPurchases` and `metaPurchaseValue` on every
 campaign T1 returned, or leave all three null on every campaign (as when
@@ -154,45 +154,45 @@ is Moshi's own order average, not your store's.
 
 ### `campaigns[].adsets[]`
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `id`, `name` | string | ad set `adsetId`, `adsetName` |
-| `status` | string or null | ad set `adsetStatus` (Meta's effective status), verbatim; `effectiveStatus` on an older API; null when neither is there. The map marks a Moshi ad set that is not `ACTIVE` |
-| `startTime` | date or null | the day of ad set `startTime`; null when it is missing or 1969-12-31 |
-| `optimizationGoal` | string or null | `optimizationGoal`, verbatim; null when it is missing. Moshi's own ad sets carry it even when paused; a merchant ad set only when ACTIVE |
-| `dailyBudget` | number or null | ad set `dailyBudget` ÷ 100 (ABO only); null when it is missing |
-| `adsPulled` | `"all"`, `"top"` or `"none"` | only when it differs from what the campaign implies (see above), such as a launch ad set T5 read inside an older campaign |
-| `retargeting` | boolean | only on a retargeting ad set inside a campaign that is not |
-| `totals` | object | the ad set's `metrics` for the report window, from T7: `{ spend, impressions, linkClicks, conversations, purchases, purchaseValue }` (`conversations` is `messagingConversationsStarted`). `linkClicks` is the sum of its ads' `funnel.linkClicks` in T7; null when T7 left any of its ads unlisted (`adsOverMaxAds`). On every merchant ad set T7 returned. When T7 was skipped, the ad sets T6 returned carry T6's `metrics`, with `linkClicks: null`. Your running campaigns read it |
-| `learning` | `"learning"`, `"limited"`, `"success"` or null | `learningPhase.status`: `LEARNING` → `"learning"`, `FAIL` → `"limited"`, `SUCCESS` → `"success"`. Null when `learningPhase` is missing. Never infer it. |
-| `adCount` | integer or null | T1's `adsOverMaxAds` for this ad set: its ads that delivered in the 30 days. T1 lists no ads, so it counts them all. Not the tree's `adCount`, which also counts paused and old ads. For a launch only T4 lists, use T4's. The resource note shows it |
-| `lastLearningReset` | date or null | `lastSignificantEditAt` as a day in the account timezone; null when it is missing. Copy it even when it falls on launch day; the template treats that as the launch, not a reset |
-| `attributionSetting` | string or null | `attributionSpec` in words, in its order: `{CLICK_THROUGH, 7}, {VIEW_THROUGH, 1}` is `"7-day click, 1-day view"` (`ENGAGED_VIDEO_VIEW` is "engaged view"); null when it is missing, which the report prints as "Meta's default for this ad set (not reported)". Every ad set gets the field: an ad set without it hides its Meta purchases (check 12) |
-| `ads` | array | below |
+|`id`, `name`|string|ad set `adsetId`, `adsetName`|
+|`status`|string or null|ad set `adsetStatus` (Meta's effective status), verbatim; `effectiveStatus` on an older API; null when neither is there. The map marks a Moshi ad set that is not `ACTIVE`|
+|`startTime`|date or null|the day of ad set `startTime`; null when it is missing or 1969-12-31|
+|`optimizationGoal`|string or null|`optimizationGoal`, verbatim; null when it is missing. Moshi's own ad sets carry it even when paused; a merchant ad set only when ACTIVE|
+|`dailyBudget`|number or null|ad set `dailyBudget` ÷ 100 (ABO only); null when it is missing|
+|`adsPulled`|`"all"`, `"top"` or `"none"`|only when it differs from what the campaign implies (see above), such as a launch ad set T5 read inside an older campaign|
+|`retargeting`|boolean|only on a retargeting ad set inside a campaign that is not|
+|`totals`|object|the ad set's `metrics` for the report window, from T7: `{ spend, impressions, linkClicks, conversations, purchases, purchaseValue }` (`conversations` is `messagingConversationsStarted`). `linkClicks` is the sum of its ads' `funnel.linkClicks` in T7; null when T7 left any of its ads unlisted (`adsOverMaxAds`). On every merchant ad set T7 returned. When T7 was skipped, the ad sets T6 returned carry T6's `metrics`, with `linkClicks: null`. Your running campaigns read it|
+|`learning`|`"learning"`, `"limited"`, `"success"` or null|`learningPhase.status`: `LEARNING` → `"learning"`, `FAIL` → `"limited"`, `SUCCESS` → `"success"`. Null when `learningPhase` is missing. Never infer it.|
+|`adCount`|integer or null|T1's `adsOverMaxAds` for this ad set: its ads that delivered in the 30 days. T1 lists no ads, so it counts them all. Not the tree's `adCount`, which also counts paused and old ads. For a launch only T4 lists, use T4's. The resource note shows it|
+|`lastLearningReset`|date or null|`lastSignificantEditAt` as a day in the account timezone; null when it is missing. Copy it even when it falls on launch day; the template treats that as the launch, not a reset|
+|`attributionSetting`|string or null|`attributionSpec` in words, in its order: `{CLICK_THROUGH, 7}, {VIEW_THROUGH, 1}` is `"7-day click, 1-day view"` (`ENGAGED_VIDEO_VIEW` is "engaged view"); null when it is missing, which the report prints as "Meta's default for this ad set (not reported)". Every ad set gets the field: an ad set without it hides its Meta purchases (check 12)|
+|`ads`|array|below|
 
 ### `campaigns[].adsets[].ads[]`
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `id`, `name` | string | ad `adId`, `adName` |
-| `angle` | string or null | a 2–4 word creative label you write, for example "Dermatologist reaction". The overlap callout and Same ads name ads by it |
-| `clonedFrom` | object or null | Moshi ads: the tree's `clonedFrom`, verbatim (`adId`, `adName`, `adsetId`, `campaignId`). Same ads sets each copy beside this original over the window, and says the original "didn't run these days" when it has no rows there. So write null when T6 was skipped or refused, and when T6 left the original out for any reason but "nothing delivered in this range" |
-| `thumbnailUrl` | https URL or null | optional: the creative's picture for its Same ads card, on Moshi's copy or your original. `get_ad_shortlist` → `thumbnailUrl` for the same `adId` (its spend floor defaults to $1,000 over 90 days, so lower it or expect gaps). Meta's links expire within days; a picture that fails to load is left out |
-| `creativeOverlap` | array | Moshi ads: the tree's `creativeOverlap`, verbatim; `[]` when it is empty. Leave both fields out on an older API that does not return them |
-| `daily` | array | one row per day with delivery, from a `granularity: "daily"` read |
+|`id`, `name`|string|ad `adId`, `adName`|
+|`angle`|string or null|a 2–4 word creative label you write, for example "Dermatologist reaction". The overlap callout and Same ads name ads by it|
+|`clonedFrom`|object or null|Moshi ads: the tree's `clonedFrom`, verbatim (`adId`, `adName`, `adsetId`, `campaignId`). Same ads sets each copy beside this original over the window, and says the original "didn't run these days" when it has no rows there. So write null when T6 was skipped or refused, and when T6 left the original out for any reason but "nothing delivered in this range"|
+|`thumbnailUrl`|https URL or null|optional: the creative's picture for its Same ads card, on Moshi's copy or your original. `get_ad_shortlist` → `thumbnailUrl` for the same `adId` (its spend floor defaults to $1,000 over 90 days, so lower it or expect gaps). Meta's links expire within days; a picture that fails to load is left out|
+|`creativeOverlap`|array|Moshi ads: the tree's `creativeOverlap`, verbatim; `[]` when it is empty. Leave both fields out on an older API that does not return them|
+|`daily`|array|one row per day with delivery, from a `granularity: "daily"` read|
 
 `daily[]` row:
 
-| Field | Type | Tree field |
+|Field|Type|Tree field|
 |---|---|---|
-| `date` | date | `date` |
-| `spend` | number | `spend` |
-| `impressions` | integer | `impressions` |
-| `reach` | integer or null | `reach`, that day's own. The template computes frequency as impressions ÷ reach |
-| `linkClicks` | integer or null | `linkClicks`; null when it is missing |
-| `conversations` | integer or null | `messagingConversationsStarted` |
-| `purchases` | integer or null | `purchases` |
-| `purchaseValue` | number or null | `purchaseValue` |
+|`date`|date|`date`|
+|`spend`|number|`spend`|
+|`impressions`|integer|`impressions`|
+|`reach`|integer or null|`reach`, that day's own. The template computes frequency as impressions ÷ reach|
+|`linkClicks`|integer or null|`linkClicks`; null when it is missing|
+|`conversations`|integer or null|`messagingConversationsStarted`|
+|`purchases`|integer or null|`purchases`|
+|`purchaseValue`|number or null|`purchaseValue`|
 
 The overlap callout is the template's. For each Moshi ad in the primary
 campaign (and any shown beside it) with `creativeOverlap`, it takes the
@@ -223,11 +223,11 @@ raw fields.
 
 ## Objective mapping
 
-| Meta signal | `objective` |
+|Meta signal|`objective`|
 |---|---|
-| `OUTCOME_ENGAGEMENT`, or any ad set with `optimizationGoal` `CONVERSATIONS` | `"engagement"` |
-| `OUTCOME_SALES` with a purchase optimization goal (`OFFSITE_CONVERSIONS`, `VALUE`) | `"sales"` |
-| anything else | `"other"` |
+|`OUTCOME_ENGAGEMENT`, or any ad set with `optimizationGoal` `CONVERSATIONS`|`"engagement"`|
+|`OUTCOME_SALES` with a purchase optimization goal (`OFFSITE_CONVERSIONS`, `VALUE`)|`"sales"`|
+|anything else|`"other"`|
 
 A Sales campaign whose ad sets optimize for `CONVERSATIONS` is
 `"engagement"`. The ad set's goal decides what Meta optimizes for. A
@@ -240,22 +240,22 @@ API) has an unknown goal, so it is `"other"`.
 
 Moshi's own funnel for the report window. Every field can be null.
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `firstLaunch` | date | the first Moshi ad's launch date; the template computes age and stage from it in `moshi_only` mode. When no tool returns a launch date, use `window.start` and say so in `notMeasurableYet` |
-| `spend` | number | `get_ad_performance` → Moshi-managed spend |
-| `chats` | integer | conversations started |
-| `chatsFromAds` | integer | conversations that came from an ad, not a profile button |
-| `contactsCaptured` | integer | `get_ad_performance` → `contactsCaptured.total` (emails plus phones) |
-| `contactsEmail`, `contactsPhone` | integer | `contactsCaptured.email` and `contactsCaptured.phone` |
-| `productViews` | integer | conversations that clicked to a product page |
-| `carts` | integer | conversations that reached a cart |
-| `checkouts` | integer | conversations that reached checkout |
-| `provenOrders` | integer | thread-proven orders. A floor. |
-| `provenRevenue` | number | revenue of `provenOrders` |
-| `delayedOrders` | integer | proven orders placed 1+ days after the chat |
-| `closerRecoveries` | integer | orders recovered by Closer |
-| `closerRevenue` | number | revenue of `closerRecoveries` |
+|`firstLaunch`|date|the first Moshi ad's launch date; the template computes age and stage from it in `moshi_only` mode. When no tool returns a launch date, use `window.start` and say so in `notMeasurableYet`|
+|`spend`|number|`get_ad_performance` → Moshi-managed spend|
+|`chats`|integer|conversations started|
+|`chatsFromAds`|integer|conversations that came from an ad, not a profile button|
+|`contactsCaptured`|integer|`get_ad_performance` → `contactsCaptured.total` (emails plus phones)|
+|`contactsEmail`, `contactsPhone`|integer|`contactsCaptured.email` and `contactsCaptured.phone`|
+|`productViews`|integer|conversations that clicked to a product page|
+|`carts`|integer|conversations that reached a cart|
+|`checkouts`|integer|conversations that reached checkout|
+|`provenOrders`|integer|thread-proven orders. A floor.|
+|`provenRevenue`|number|revenue of `provenOrders`|
+|`delayedOrders`|integer|proven orders placed 1+ days after the chat|
+|`closerRecoveries`|integer|orders recovered by Closer|
+|`closerRevenue`|number|revenue of `closerRecoveries`|
 
 Never add `provenOrders` to Meta `purchases`. The template shows one
 Purchases bar: Meta's count, with the chat-matched orders drawn darker
@@ -273,25 +273,25 @@ their handles and pictures may appear in the report, which goes to the
 merchant and Moshi only. Never put an email or a phone number in a row:
 a row whose `username` or `name` holds one is hidden (check 4).
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `total` | integer or null | only when paging stopped before the last page (a call failed): the first call's `page.total`. The report then says the counts cover only the rows you listed. Null when you paged to the end; never smaller than the rows (check 15) |
-| `people[]` | array | one row per person, below |
+|`total`|integer or null|only when paging stopped before the last page (a call failed): the first call's `page.total`. The report then says the counts cover only the rows you listed. Null when you paged to the end; never smaller than the rows (check 15)|
+|`people[]`|array|one row per person, below|
 
 `people[]` row:
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `username` | string | Instagram: `list_conversations` → `username`, without the @ |
-| `name` | string or null | Messenger: `name`. The report shows the first name and the last initial |
-| `channel` | `"messenger"`, or left out | `list_conversations` → `source`. Leave it out for Instagram. Skip `sandbox`, `imessage` and `whatsapp` rows |
-| `followers` | integer or null | `followerCount`; null for Messenger, which does not share it |
-| `verified` | boolean | `isVerifiedUser` |
-| `followsYou` | boolean or null | `isUserFollowBusiness`; null when it is missing |
-| `orderValue` | number or null | what they spent on orders in those dates: the sum of `data.totalPrice` (or `data.total_price`) over their `purchase_complete` events, from `get_conversation_events` for each row whose `purchaseCount` is above 0. Null when they did not buy |
-| `stage` | string or null | how far someone who did not buy got: `get_leads` → `furthestStageName` for their `conversationId`, verbatim (`click_through`, `product_view`, `cart`, `checkout`). Null reads as "messaged" |
-| `profilePic` | https URL or null | `profilePic`, Moshi's copy of the profile picture. Null shows their initial |
-| `threadUrl` | https URL or null | `list_conversations` → `threadUrl`, as given: their thread in your own Meta inbox (Business Suite for Instagram, the Page inbox on facebook.com for Messenger), which gets a paper-plane button. Null for an Instagram lead who never sent a DM, and when Meta did not return the thread that call; that row gets no button |
+|`username`|string|Instagram: `list_conversations` → `username`, without the @|
+|`name`|string or null|Messenger: `name`. The report shows the first name and the last initial|
+|`channel`|`"messenger"`, or left out|`list_conversations` → `source`. Leave it out for Instagram. Skip `sandbox`, `imessage` and `whatsapp` rows|
+|`followers`|integer or null|`followerCount`; null for Messenger, which does not share it|
+|`verified`|boolean|`isVerifiedUser`|
+|`followsYou`|boolean or null|`isUserFollowBusiness`; null when it is missing|
+|`orderValue`|number or null|what they spent on orders in those dates: the sum of `data.totalPrice` (or `data.total_price`) over their `purchase_complete` events, from `get_conversation_events` for each row whose `purchaseCount` is above 0. Null when they did not buy|
+|`stage`|string or null|how far someone who did not buy got: `get_leads` → `furthestStageName` for their `conversationId`, verbatim (`click_through`, `product_view`, `cart`, `checkout`). Null reads as "messaged"|
+|`profilePic`|https URL or null|`profilePic`, Moshi's copy of the profile picture. Null shows their initial|
+|`threadUrl`|https URL or null|`list_conversations` → `threadUrl`, as given: their thread in your own Meta inbox (Business Suite for Instagram, the Page inbox on facebook.com for Messenger), which gets a paper-plane button. Null for an Instagram lead who never sent a DM, and when Meta did not return the thread that call; that row gets no button|
 
 `list_conversations` returns at most 100 rows a call. Call it with
 `limit: 100` and `sinceDays` reaching back to `moshiWindow.start`
@@ -308,14 +308,14 @@ You pick the pairs: a launch, or your running campaigns
 (`comparison-method.md`). The template draws the bars and writes the
 resource note.
 
-| Field | Type | Meaning |
+|Field|Type|Meaning|
 |---|---|---|
-| `metric` | `"ctr"`, `"cpc"`, `"costPerConversation"`, `"cpa"` or `"roas"` | the metric to compare |
-| `day` | integer ≥ 1 | a launch: compare each side's first `day` days |
-| `moshiCampaignId` | string | a `campaigns[].id` with `owner: "moshi"` |
-| `merchantAdsetId` | string | the merchant launch ad set, an `adsets[].id`; use it for a launch ad set inside an older campaign |
-| `merchantCampaignId` | string | instead of `merchantAdsetId`, when the whole campaign is the launch |
-| `running` | `true`, or left out | instead of a launch: your running campaigns over the report window. Takes `metric: "ctr"` and no `day` or merchant id |
+|`metric`|`"ctr"`, `"cpc"`, `"costPerConversation"`, `"cpa"` or `"roas"`|the metric to compare|
+|`day`|integer ≥ 1|a launch: compare each side's first `day` days|
+|`moshiCampaignId`|string|a `campaigns[].id` with `owner: "moshi"`|
+|`merchantAdsetId`|string|the merchant launch ad set, an `adsets[].id`; use it for a launch ad set inside an older campaign|
+|`merchantCampaignId`|string|instead of `merchantAdsetId`, when the whole campaign is the launch|
+|`running`|`true`, or left out|instead of a launch: your running campaigns over the report window. Takes `metric: "ctr"` and no `day` or merchant id|
 
 A launch pair: both sides must have the same `objective` (an ad set takes
 its campaign's), and both need a `daily[]` row with impressions on each
@@ -352,13 +352,13 @@ does not say what the edit was, so never call it a budget, audience or
 creative change. Moshi changes come from Moshi tools, for example
 `get_recent_brand_doc_change` → `agent_knowledge`.
 
-| Field | Type | Source |
+|Field|Type|Source|
 |---|---|---|
-| `date` | date | the day of `lastSignificantEditAt`, or the Moshi change date |
-| `what` | string, ≤ 80 chars | "Meta restarted learning after a significant edit" |
-| `kind` | `"significant_edit"`, `"budget_major"`, `"budget_minor"`, `"new_ad"`, `"targeting"`, `"optimization"`, `"status"`, `"agent_knowledge"` or `"offer"` | your classification |
-| `source` | `"meta"` or `"moshi"` | |
-| `entityId` | string or null | the campaign, ad set or ad id |
+|`date`|date|the day of `lastSignificantEditAt`, or the Moshi change date|
+|`what`|string, ≤ 80 chars|"Meta restarted learning after a significant edit"|
+|`kind`|`"significant_edit"`, `"budget_major"`, `"budget_minor"`, `"new_ad"`, `"targeting"`, `"optimization"`, `"status"`, `"agent_knowledge"` or `"offer"`|your classification|
+|`source`|`"meta"` or `"moshi"`||
+|`entityId`|string or null|the campaign, ad set or ad id|
 
 The template computes each change's readable date from `kind` and
 `date`. A budget change is `budget_major` when it moves the budget by more
@@ -366,11 +366,11 @@ than 20%.
 
 ## Other arrays
 
-| Field | Shape | Notes |
+|Field|Shape|Notes|
 |---|---|---|
-| `accountIssues[]` | `{ kind, severity: "info"\|"warn", text }` | issues on Moshi's own campaigns from your structure reads, for example a Moshi ad set whose `status` is not `ACTIVE`, or `learning_limited` for one whose `learning` is `"limited"`. They print under the overlap callout at the top of the report, and only when the callout shows; otherwise the reply carries them. The template writes the creative-overlap callout itself, and there is no anomaly scan, so add no overlap or pixel issue of your own. `kind` is `"audience_overlap"`, `"pixel"`, `"budget_cut"`, `"learning_limited"` or `"other"` |
-| `flags[]` | `{ source: "moshi"\|"meta", code, text }` | every flag from every tool, as `meta-reads.md` says (`get_ad_account_tree` flags use `"meta"`), plus `meta_read_failed` when a read fails. The report does not print them: your reply names each one that touches a number you cite |
-| `notMeasurableYet[]` | string | each item you could not measure, and why. Not printed either: say it in your reply when it touches the question |
+|`accountIssues[]`|`{ kind, severity: "info"\|"warn", text }`|issues on Moshi's own campaigns from your structure reads, for example a Moshi ad set whose `status` is not `ACTIVE`, or `learning_limited` for one whose `learning` is `"limited"`. They print under the overlap callout at the top of the report, and only when the callout shows; otherwise the reply carries them. The template writes the creative-overlap callout itself, and there is no anomaly scan, so add no overlap or pixel issue of your own. `kind` is `"audience_overlap"`, `"pixel"`, `"budget_cut"`, `"learning_limited"` or `"other"`|
+|`flags[]`|`{ source: "moshi"\|"meta", code, text }`|every flag from every tool, as `meta-reads.md` says (`get_ad_account_tree` flags use `"meta"`), plus `meta_read_failed` when a read fails. The report does not print them: your reply names each one that touches a number you cite|
+|`notMeasurableYet[]`|string|each item you could not measure, and why. Not printed either: say it in your reply when it touches the question|
 
 0.12.0 dropped `iceBreakers`, `shopperThemes`, `quotes` and `nextSteps`:
 the report no longer has those sections. Leave them out.
@@ -381,16 +381,16 @@ Tokens resolve only in `verdict` (`title`, `headline` and `body`). Prose
 there cites numbers only through tokens. Every other string prints
 exactly as typed, so it holds no tokens and no numbers you computed.
 
-| Token | Value |
+|Token|Value|
 |---|---|
-| `{c:<campaignId>.<metric>}` | one campaign over the window |
-| `{s:<adsetId>.<metric>}` | one ad set over the window |
-| `{a:<adId>.<metric>}` | one ad over the window |
-| `{all:moshi.<metric>}` | all Moshi campaigns over the window; needs at least one Moshi campaign |
-| `{all:merchant.<metric>}` | all merchant campaigns over the window |
-| `{m:<moshiField>}` | a `moshi` field (`firstLaunch` renders as a date, "Sep 22"), or `costPerChat` (the report's cost per ad chat over the window, on Meta's count: the spend of the Moshi campaigns that start chats ÷ Meta's chats started on them, `conversations`. A campaign starts chats when Meta credits chats on at least half its delivery days in the window, so one that sends shoppers to the site stays out. When no Moshi campaign starts chats, and in `moshi_only` mode, Moshi's count: `moshi.spend ÷ chatsFromAds`, over `moshiWindow`. The report names the count), `age` and `stage` (from `firstLaunch`, ending at the last Moshi delivery when every Moshi campaign stopped: `stage-gates.md`), `nextGate` and `nextGateDate` (the earliest gate among the primary campaign and any campaign shown beside it; a running clock before a stopped one, and no value, check 9, when only stopped clocks are left) |
-| `{cmp:<index>.moshi}`, `{cmp:<index>.merchant}` | comparison `index` (0-based): each side's value over the first `day` days, or over the window for a running entry |
-| `{cmp:<index>.note}` | comparison `index`: the resource note the template wrote |
+|`{c:<campaignId>.<metric>}`|one campaign over the window|
+|`{s:<adsetId>.<metric>}`|one ad set over the window|
+|`{a:<adId>.<metric>}`|one ad over the window|
+|`{all:moshi.<metric>}`|all Moshi campaigns over the window; needs at least one Moshi campaign|
+|`{all:merchant.<metric>}`|all merchant campaigns over the window|
+|`{m:<moshiField>}`|a `moshi` field (`firstLaunch` renders as a date, "Sep 22"), or `costPerChat` (the report's cost per ad chat over the window, on Meta's count: the spend of the Moshi campaigns that start chats ÷ Meta's chats started on them, `conversations`. A campaign starts chats when Meta credits chats on at least half its delivery days in the window, so one that sends shoppers to the site stays out. When no Moshi campaign starts chats, and in `moshi_only` mode, Moshi's count: `moshi.spend ÷ chatsFromAds`, over `moshiWindow`. The report names the count), `age` and `stage` (from `firstLaunch`, ending at the last Moshi delivery when every Moshi campaign stopped: `stage-gates.md`), `nextGate` and `nextGateDate` (the earliest gate among the primary campaign and any campaign shown beside it; a running clock before a stopped one, and no value, check 9, when only stopped clocks are left)|
+|`{cmp:<index>.moshi}`, `{cmp:<index>.merchant}`|comparison `index` (0-based): each side's value over the first `day` days, or over the window for a running entry|
+|`{cmp:<index>.note}`|comparison `index`: the resource note the template wrote|
 
 Only the tokens in this table resolve. Any other `{…}`, such as
 `{cmp:0.day}`, fails the data check and hides the verdict. Write a day

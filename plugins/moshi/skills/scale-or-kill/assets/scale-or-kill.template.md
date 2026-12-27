@@ -1,6 +1,6 @@
 # the scale-or-kill report template
 
-The page for the scale-or-kill report. To render it, copy everything inside the fenced block below, exactly as it is, into a new HTML artifact or `.html` file. Then replace only the `const DATA = {...};` block, as SKILL.md describes. Leave the rest of the page as it is.
+The page for the scale-or-kill report. To render it, copy everything inside the fenced block below, exactly as it is, into a new HTML artifact or `.html` file. Then replace only the `const DATA = null;` line with your `const DATA = {...};` block, as SKILL.md describes. Leave the rest of the page as it is.
 
 ````html
 <!doctype html>
@@ -33,37 +33,14 @@ tr.rp{cursor:pointer}tr.rp:hover td{background:var(--surface-2)}tr.pk td{backgro
 <div class="mesh"></div>
 <main class="wrap" id="app"></main>
 <script>
-const DATA = {
-  merchant: "Example Co",
-  date: "2026-11-03",
-  window: { from: "2026-10-03", to: "2026-11-01" },
-  currency: "USD",
-  target: { cpa: 50, source: "merchant" },
-  bumpPct: 15,
-  summary: "Two ads have earned more budget and two should go today. Most of the account is still in test, so keep spending there and watch how each ad moves.",
-  notes: [
-    "CPA uses Meta-attributed purchases from all customers. Moshi can't split out new customers, so this is blended CPA, not new-customer CPA."
-  ],
-  ads: [
-    { id: "1", name: "Before/after UGC v1", campaign: "Prospecting | Broad", owner: "merchant", status: "ACTIVE", spend: 4200, reach: 61000, purchases: 120 },
-    { id: "2", name: "Founder story 30s", campaign: "Prospecting | Broad", owner: "merchant", status: "ACTIVE", spend: 2600, reach: 52000, purchases: 65 },
-    { id: "3", name: "Review static 3", campaign: "Prospecting | Broad", owner: "merchant", status: "ACTIVE", spend: 1900, reach: 21000, purchases: 30 },
-    { id: "4", name: "Unboxing reel", campaign: "ASC", owner: "merchant", status: "ACTIVE", spend: 2100, reach: 70000, purchases: 38 },
-    { id: "5", name: "Ingredient carousel", campaign: "ASC", owner: "merchant", status: "ACTIVE", spend: 1800, reach: 16000, purchases: 30 },
-    { id: "6", name: "Meme static", campaign: "ASC", owner: "merchant", status: "ACTIVE", spend: 220, reach: 6100, purchases: 3 },
-    { id: "7", name: "Moshi DM: Quiz", campaign: "Moshi DM", owner: "moshi", status: "ACTIVE", spend: 600, reach: 14000, purchases: 4 },
-    { id: "8", name: "Lifestyle v4", campaign: "Prospecting | Broad", owner: "merchant", status: "ACTIVE", spend: 140, reach: 3000, purchases: 0 },
-    { id: "9", name: "Creator try-on", campaign: "ASC", owner: "merchant", status: "ACTIVE", spend: 1100, reach: 50000, purchases: 16 },
-    { id: "10", name: "Holiday teaser", campaign: "ASC", owner: "merchant", status: "PAUSED", spend: 300, reach: 5200, purchases: 1 }
-  ]
-};
+const DATA = null;
 </script>
 <script>
 (function () {
   const D = DATA, app = document.getElementById("app");
+  if (!D) return app.textContent = "No data yet: the scale-or-kill skill fills this page.";
   const T0 = +D.target.cpa, BUMP = (+D.bumpPct || 15) / 100;
   let T = T0, sel = null, pick = null;
-  // Moshi toggles: whose ads to show, whether to mark Moshi's, whether to show ads that are off.
   let own = "all", markMoshi = true, showOff = true;
   const isMoshi = a => a.owner === "moshi";
   const visible = a => (own === "all" || (own === "moshi") === isMoshi(a)) && (showOff || a.live);
@@ -73,20 +50,15 @@ const DATA = {
   const kmoney = v => v >= 1000 ? money(v / 1000).replace(/(\.0+)?$/, "") + "K" : money(v);
   const num = v => Math.round(v).toLocaleString("en-US");
 
-  // 10% / 90% quantiles of Gamma(k + 0.5, 1): the Jeffreys posterior on purchases per dollar, times target CPA.
-  // Kill when P(true CPA > target) >= 90%: spend/target >= KILL[k]. Scale when P(true CPA < target) >= 90%: spend/target <= SCALE[k].
   const SCALE = [0.008,0.292,0.805,1.417,2.084,2.789,3.521,4.273,5.043,5.825,6.62,7.424,8.237,9.057,9.884,10.717,11.555,12.398,13.246,14.098,14.954,15.813,16.675,17.541,18.409,19.28,20.154,21.03,21.908,22.788,23.671,24.555,25.441,26.329,27.219,28.11,29.003,29.897,30.793,31.69,32.588];
   const KILL = [1.353,3.126,4.618,6.009,7.342,8.638,9.906,11.154,12.385,13.602,14.808,16.003,17.191,18.371,19.544,20.711,21.873,23.029,24.182,25.33,26.474,27.615,28.753,29.887,31.019,32.148,33.274,34.398,35.52,36.639,37.757,38.873,39.987,41.099,42.209,43.318,44.425,45.531,46.635,47.738,48.84];
   const qS = k => k <= 40 ? SCALE[k] : k + 0.7 - 1.2816 * Math.sqrt(k + 0.5);
   const qK = k => k <= 40 ? KILL[k] : k + 0.7 + 1.2816 * Math.sqrt(k + 0.5);
-  // Scale also needs at least MIN_SCALE purchases: one lucky sale on tiny spend is not a reason to raise a budget.
   const MIN_SCALE = 3;
   const zoneAt = (spend, k, t) => { const e = spend / t; return e >= qK(k) ? "kill" : (k >= MIN_SCALE && e <= qS(k)) ? "scale" : "test"; };
 
-  // Target-independent facts about each ad.
   const ads = (D.ads || []).filter(a => +a.spend > 0).map((a, i) => {
     const k = Math.max(0, Math.floor(+a.purchases || 0)), spend = +a.spend, reach = +a.reach || 0;
-    // An ad can read ACTIVE while its campaign is paused. It is not delivering, so it is not live.
     const status = String(a.status || "").toUpperCase(), camp = String(a.campaignStatus || "").toUpperCase(), campOff = !!camp && camp !== "ACTIVE";
     const off = status !== "ACTIVE" ? status.toLowerCase().replace(/_/g, " ") || "status not read" : campOff ? `campaign ${camp.toLowerCase().replace(/_/g, " ")}` : null;
     return { ...a, i: i + 1, k, spend, reach, cpa: k > 0 ? spend / k : null, cpmr: reach > 0 ? spend / reach * 1000 : null, off, live: !off };
@@ -99,8 +71,6 @@ const DATA = {
   ads.forEach(a => { a.group = a.cpa == null || a.cpmr == null ? null : a.cpmr <= mCpmr ? (a.cpa <= mCpa ? "eff" : "reach") : (a.cpa <= mCpa ? "prec" : "kc"); });
   const allSpend = ads.reduce((s, a) => s + a.spend, 0);
 
-  // Ad set delivery settings (optional DATA.adsets). Meta only returns them for Moshi ad sets and merchant ad sets
-  // it reports ACTIVE, so a missing value means "not read", never "none".
   const AS = {}; (D.adsets || []).forEach(x => { AS[x.adsetId] = x; });
   const title = v => String(v).toLowerCase().replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
   const OBJ = { OUTCOME_SALES: "Sales", OUTCOME_LEADS: "Leads", OUTCOME_TRAFFIC: "Traffic", OUTCOME_ENGAGEMENT: "Engagement", OUTCOME_AWARENESS: "Awareness", OUTCOME_APP_PROMOTION: "App promotion", CONVERSIONS: "Conversions" };
@@ -144,7 +114,6 @@ const DATA = {
   const byI = {}; ads.forEach(a => { byI[a.i] = a; });
   const mp = new RegExp("^" + String(D.merchant || "").replace(/[^a-z0-9]/gi, "[ _-]*") + "[ _·-]*", "i");
   const short = (n, m) => { const t = String(n || "").replace(mp, "").replace(/_{2,}/g, " · ").replace(/_/g, " ").replace(/\s+/g, " ").trim(); return t.length > m ? t.slice(0, m - 1) + "…" : t; };
-  // ---------- Charts: Apache ECharts. Same zones, curves and groups as the table; this only draws them. ----------
   const yTop = () => Math.round(2.2 * T);
   const dark = () => { const t = document.documentElement.getAttribute("data-theme"); return t === "dark" || (t !== "light" && mm("(prefers-color-scheme: dark)")); };
   const PAL = () => dark() ? { ink: "#e6e9f0", ink2: "#a3abba", line: "#353c4a", panel: "#1c212c" } : { ink: "#273142", ink2: "#6b7486", line: "#e1e4eb", panel: "#ffffff" };

@@ -99,12 +99,12 @@ against your running campaigns.
 Moshi's value includes touchpoints that Meta's pixel does not credit.
 Show:
 
-| Evidence | Shown |
+|Evidence|Shown|
 |---|---|
-| Chats, contacts captured, product views, carts, Closer recoveries | always |
-| Delayed orders: proven orders placed 1+ days after the chat | always |
-| Fatigue: the merchant's top ad's CTR and frequency against Moshi's, latest day against first | day 15+ since launch (a reset does not delay it), in your reply: the report has no fatigue chart |
-| Halo on retargeting | day 15+, labeled directional |
+|Chats, contacts captured, product views, carts, Closer recoveries|always|
+|Delayed orders: proven orders placed 1+ days after the chat|always|
+|Fatigue: the merchant's top ad's CTR and frequency against Moshi's, latest day against first|day 15+ since launch (a reset does not delay it), in your reply: the report has no fatigue chart|
+|Halo on retargeting|day 15+, labeled directional|
 
 Moshi-proven orders are a floor. Closer recoveries are their own line.
 Never add either to Meta's purchases, and never build ROAS or CPA from
