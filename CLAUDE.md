@@ -18,5 +18,6 @@ One plugin, two packages, shared skills:
 - Keep image and font files out of `plugins/moshi/`. The Claude directory refuses every text
   change in a plugin that ships one. The OpenAI icon is `openai/icon.png`, and
   `scripts/build-openai-zip.sh` adds it to that package.
+  Codex installs from this repo show no icon, because Codex reads icons only from the plugin folder.
 
 Release steps are in README.md, under Repo layout.
