@@ -103,8 +103,8 @@ an explicit go-ahead, through `scale-what-works` (see "After the plan").
    - the offer, including any promise a picked creative makes;
    - overlap with Moshi tests already running on the same audience.
 
-9. **Render.** Copy the HTML in `assets/next-flows.template.md` and replace only the `const DATA = {...};`
-   block, following "DATA" below. If you can write files, write the fenced HTML to an `.html` file and edit that. Deliver
+9. **Render.** Copy the HTML in `assets/next-flows.template.md` and replace only the `const DATA = null;`
+   line with your `const DATA = {...};` block, following "DATA" below. If you can write files, write the fenced HTML to an `.html` file and edit that. Deliver
    the whole page as an artifact if the client has them, otherwise as an `.html` file the merchant can download.
    Never paste the page's HTML into the chat. If you can do neither, say the page was not rendered,
    and add the setup notes, the bench and the left-out ads to the chat reply.

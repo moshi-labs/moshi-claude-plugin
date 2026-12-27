@@ -67,7 +67,7 @@ allows, and how to say it.
    Write `verdict.title` in a few plain words, and the headline and body
    with tokens such as `{c:123.cpc}`, never with typed numbers.
 9. **Render.** Copy the HTML in `assets/pulse-check.template.md` and replace only the
-   `const DATA = {...};` block in its last script (a split test adds one
+   `const DATA = null;` line in its last script with your `const DATA = {...};` block (a split test adds one
    script after it: see Split tests). If you can write files,
    write the fenced HTML to an `.html` file and edit that. Deliver the whole page, unchanged except for DATA,
    as an artifact if the client has them, otherwise as an `.html` file the merchant can download.
@@ -185,26 +185,26 @@ DATA.
 
 ## Rationalizations
 
-| You think | Reality |
+|You think|Reality|
 |---|---|
-| "The merchant asked for ROAS, or it's a Sales campaign, so I'll judge it on ROAS." | If the ad set optimizes for CONVERSATIONS, Meta is not chasing purchases. Show the pixel ROAS with that goal, and judge on cost per conversation. |
-| "The ad set optimizes for CONVERSATIONS, or Meta reports no goal, so I'll leave out ROAS and CPA." | The merchant sees them in Ads Manager. Show them with the goal and the window. |
-| "ROAS isn't ready yet, so I'll leave it out until day 8." | Show it now, labeled "too early to judge". Day 8 gates the verdict only. |
-| "Moshi's proven orders give me a ROAS." | Proven orders are a floor. A ROAS built from them understates Moshi and looks like Meta's number. |
-| "Mature campaigns are useful context." | They have months of learning and 10× the budget. They never go into a launch comparison; your running campaigns compare with Moshi on CTR only, over the same dates. |
-| "It's called RTG, so it's retargeting." | An RTG campaign can be mostly broad. Your running campaigns count every one with the objective, by spend. |
-| "The window is whatever `get_ad_performance` returns." | Not when a Moshi ad set launched in the last 7 days: then it is the 7 days before that launch. |
-| "The ad set was created Oct 9, so it launched Oct 9." | Moshi publishes paused. It launched on its first day with impressions. |
-| "The launch ran before Moshi, so it can't compare." | Age-matching compares days 1–N of each campaign. The calendar does not matter. |
-| "That change seems irrelevant to the question." | List every change. The merchant decides what matters. |
-| "Handles are fine in the report, so emails are too." | A handle shows who engaged. An email or phone number is contact data: it stays in the Moshi dashboard, and the report gets forwarded and screenshotted. |
-| "The daily rows show CPA recovered, so I can judge it." | Not before the reset ad set reaches day 8 of its new count. |
-| "They asked about ROAS, so the next gate is the ROAS gate." | The next gate is the nearest one. Give the ROAS gate on the line after it. |
-| "The reset pushed fatigue back too." | Fatigue counts from launch. A reset moves the stage, not the fatigue read. |
-| "Both Moshi campaigns ran, so the headline covers both." | The headline is the primary campaign's. The others get a footnote. |
-| "The ad set it was cloned from is the fairest test." | Same creative, similar people, same auctions: Meta enters only one. Side by side, no winner. |
-| "The Moshi ad set is paused, so its goal and window are unknown." | Moshi's ad sets report both even when paused. |
-| "Every campaign is over 90 days old, so no launch qualifies." | A launch is an ad set. A new one in an old campaign counts. |
+|"The merchant asked for ROAS, or it's a Sales campaign, so I'll judge it on ROAS."|If the ad set optimizes for CONVERSATIONS, Meta is not chasing purchases. Show the pixel ROAS with that goal, and judge on cost per conversation.|
+|"The ad set optimizes for CONVERSATIONS, or Meta reports no goal, so I'll leave out ROAS and CPA."|The merchant sees them in Ads Manager. Show them with the goal and the window.|
+|"ROAS isn't ready yet, so I'll leave it out until day 8."|Show it now, labeled "too early to judge". Day 8 gates the verdict only.|
+|"Moshi's proven orders give me a ROAS."|Proven orders are a floor. A ROAS built from them understates Moshi and looks like Meta's number.|
+|"Mature campaigns are useful context."|They have months of learning and 10× the budget. They never go into a launch comparison; your running campaigns compare with Moshi on CTR only, over the same dates.|
+|"It's called RTG, so it's retargeting."|An RTG campaign can be mostly broad. Your running campaigns count every one with the objective, by spend.|
+|"The window is whatever `get_ad_performance` returns."|Not when a Moshi ad set launched in the last 7 days: then it is the 7 days before that launch.|
+|"The ad set was created Oct 9, so it launched Oct 9."|Moshi publishes paused. It launched on its first day with impressions.|
+|"The launch ran before Moshi, so it can't compare."|Age-matching compares days 1–N of each campaign. The calendar does not matter.|
+|"That change seems irrelevant to the question."|List every change. The merchant decides what matters.|
+|"Handles are fine in the report, so emails are too."|A handle shows who engaged. An email or phone number is contact data: it stays in the Moshi dashboard, and the report gets forwarded and screenshotted.|
+|"The daily rows show CPA recovered, so I can judge it."|Not before the reset ad set reaches day 8 of its new count.|
+|"They asked about ROAS, so the next gate is the ROAS gate."|The next gate is the nearest one. Give the ROAS gate on the line after it.|
+|"The reset pushed fatigue back too."|Fatigue counts from launch. A reset moves the stage, not the fatigue read.|
+|"Both Moshi campaigns ran, so the headline covers both."|The headline is the primary campaign's. The others get a footnote.|
+|"The ad set it was cloned from is the fairest test."|Same creative, similar people, same auctions: Meta enters only one. Side by side, no winner.|
+|"The Moshi ad set is paused, so its goal and window are unknown."|Moshi's ad sets report both even when paused.|
+|"Every campaign is over 90 days old, so no launch qualifies."|A launch is an ad set. A new one in an old campaign counts.|
 
 ## Red flags
 

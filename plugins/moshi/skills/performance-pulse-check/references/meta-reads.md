@@ -17,15 +17,15 @@ account's own days. Read T1 and T2 first: they give each Moshi ad set's
 launch, which sets the report window (`data-contract.md` → Report
 window). T6 and T7 read that window.
 
-| Read | Arguments | Gives |
+|Read|Arguments|Gives|
 |---|---|---|
-| T1 account | `dateFrom`: the earliest of `get_ad_performance`'s `window.since`, the start of a window the merchant asked for, and 29 days before today (never more than 91 days before today), `dateTo`: today, `maxAds: 0` | `account`, `organization`, `flags`, and every campaign and ad set that delivered in those days, with no ad rows. Each campaign's `metrics` (`spend`, `purchases`, `purchaseValue`) are its `metaSpend`, `metaPurchases` and `metaPurchaseValue`, complete even though no ads are listed |
-| T2 Moshi ads | T1's `window.dateFrom` and `window.dateTo`, `granularity: "daily"`, `owner: "moshi"`, `maxAds: 500` | daily rows for every Moshi ad, with its `clonedFrom` and `creativeOverlap` |
-| T3 top ads | T1's dates, `granularity: "daily"`, `owner: "merchant"`, `maxAds: 3` | daily rows for the merchant's 3 top ads by spend |
-| T4 launches | `dateFrom`: 89 days before today, `dateTo`: today, `owner: "merchant"`, `maxAds: 0` | the merchant's campaigns that delivered in the last 90 days, each ad set with its `startTime`. A launch is an ad set, or a whole campaign, that started in those 90 days |
-| T5 one launch | `adsetIds`: the launch ad set, or every ad set T4 lists for a launch campaign, `granularity: "daily"`, `dateFrom`: its `startTime` day, `dateTo`: 13 days later | daily rows for every ad of the launch, days 1–14 |
-| T6 overlap | `adIds`: every `clonedFrom.adId` and `creativeOverlap[].adId` on the Moshi ads T2 returned, `granularity: "daily"`, `dateFrom`: `window.start`, `dateTo`: `window.end`, `maxAds: 200` | daily rows for each ad of yours a Moshi ad was cloned from or shares a creative with, and each of their ad sets' `metrics` for the report window. Same ads and the overlap callout read them |
-| T7 running | `dateFrom`: `window.start`, `dateTo`: `window.end`, `owner: "merchant"`, `maxAds: 500` | every campaign, ad set and ad of yours that delivered in the report window, each ad with its `funnel.linkClicks`. Each ad set's `metrics` and its ads' link clicks are its `totals`, which your running campaigns read |
+|T1 account|`dateFrom`: the earliest of `get_ad_performance`'s `window.since`, the start of a window the merchant asked for, and 29 days before today (never more than 91 days before today), `dateTo`: today, `maxAds: 0`|`account`, `organization`, `flags`, and every campaign and ad set that delivered in those days, with no ad rows. Each campaign's `metrics` (`spend`, `purchases`, `purchaseValue`) are its `metaSpend`, `metaPurchases` and `metaPurchaseValue`, complete even though no ads are listed|
+|T2 Moshi ads|T1's `window.dateFrom` and `window.dateTo`, `granularity: "daily"`, `owner: "moshi"`, `maxAds: 500`|daily rows for every Moshi ad, with its `clonedFrom` and `creativeOverlap`|
+|T3 top ads|T1's dates, `granularity: "daily"`, `owner: "merchant"`, `maxAds: 3`|daily rows for the merchant's 3 top ads by spend|
+|T4 launches|`dateFrom`: 89 days before today, `dateTo`: today, `owner: "merchant"`, `maxAds: 0`|the merchant's campaigns that delivered in the last 90 days, each ad set with its `startTime`. A launch is an ad set, or a whole campaign, that started in those 90 days|
+|T5 one launch|`adsetIds`: the launch ad set, or every ad set T4 lists for a launch campaign, `granularity: "daily"`, `dateFrom`: its `startTime` day, `dateTo`: 13 days later|daily rows for every ad of the launch, days 1–14|
+|T6 overlap|`adIds`: every `clonedFrom.adId` and `creativeOverlap[].adId` on the Moshi ads T2 returned, `granularity: "daily"`, `dateFrom`: `window.start`, `dateTo`: `window.end`, `maxAds: 200`|daily rows for each ad of yours a Moshi ad was cloned from or shares a creative with, and each of their ad sets' `metrics` for the report window. Same ads and the overlap callout read them|
+|T7 running|`dateFrom`: `window.start`, `dateTo`: `window.end`, `owner: "merchant"`, `maxAds: 500`|every campaign, ad set and ad of yours that delivered in the report window, each ad with its `funnel.linkClicks`. Each ad set's `metrics` and its ads' link clicks are its `totals`, which your running campaigns read|
 
 - Read T1 first. If its `flags` include `no_synced_ads`, Moshi has no Meta
   ad account connected or nothing has synced yet. Stop there and use
@@ -99,16 +99,16 @@ Every tool flag goes in `flags[]` with `source: "meta"`, with one
 exception. On T1, T3 and T4 you set `maxAds` yourself, so an
 `ads_over_max_ads` flag there is expected. Leave that one out.
 
-| Code or result | Meaning | What you do |
+|Code or result|Meaning|What you do|
 |---|---|---|
-| `no_synced_ads` (T1) | No Meta ad account in Moshi, or nothing has synced. This is no data, not zero | Use `moshi_only` |
-| `no_delivery_in_range` or `nothing_matched` (T1) | The account is synced, but nothing delivered in the 30 days | Keep `full`, with `campaigns: []` |
-| `reach_pending` | Window reach was still loading, so every window `reach` is null | Use only the daily rows' `reach`. Window reach is unknown. Never sum or max the daily rows to stand in for it |
-| `partial_result` | Part of the account may be missing | Never present a total as the whole account's |
-| `ads_over_max_ads` (T2) | Moshi has more than 500 ads | Read the rest one campaign at a time, as the size guard does |
-| `ads_over_max_ads` (T7) | More than 500 of your ads delivered in the window | Keep the flag. An ad set with `adsOverMaxAds` gets `linkClicks: null`, so your running campaigns count only the ad sets listed in full |
-| `requested_ids_unmatched` | `unmatchedIds` gives a reason for each missing id | If the reason is "nothing delivered in this range", that ad set has no rows there. For any other reason, leave the id out and name it in `notMeasurableYet`. Never report it as zero |
-| An error that is not a size refusal | The read failed | If T1 failed, use `moshi_only`. If a later read failed, keep what loaded, add the flag `meta_read_failed`, and drop the parts that need the missing read. Never retry in a loop |
+|`no_synced_ads` (T1)|No Meta ad account in Moshi, or nothing has synced. This is no data, not zero|Use `moshi_only`|
+|`no_delivery_in_range` or `nothing_matched` (T1)|The account is synced, but nothing delivered in the 30 days|Keep `full`, with `campaigns: []`|
+|`reach_pending`|Window reach was still loading, so every window `reach` is null|Use only the daily rows' `reach`. Window reach is unknown. Never sum or max the daily rows to stand in for it|
+|`partial_result`|Part of the account may be missing|Never present a total as the whole account's|
+|`ads_over_max_ads` (T2)|Moshi has more than 500 ads|Read the rest one campaign at a time, as the size guard does|
+|`ads_over_max_ads` (T7)|More than 500 of your ads delivered in the window|Keep the flag. An ad set with `adsOverMaxAds` gets `linkClicks: null`, so your running campaigns count only the ad sets listed in full|
+|`requested_ids_unmatched`|`unmatchedIds` gives a reason for each missing id|If the reason is "nothing delivered in this range", that ad set has no rows there. For any other reason, leave the id out and name it in `notMeasurableYet`. Never report it as zero|
+|An error that is not a size refusal|The read failed|If T1 failed, use `moshi_only`. If a later read failed, keep what loaded, add the flag `meta_read_failed`, and drop the parts that need the missing read. Never retry in a loop|
 
 ## Size guard
 
@@ -137,18 +137,18 @@ campaign at a time and keep every other argument. Never shorten the dates.
 
 ## What replaced the Meta Ads reads
 
-| Before 0.9.0 (Meta Ads MCP) | Now |
+|Before 0.9.0 (Meta Ads MCP)|Now|
 |---|---|
-| 1 `ads_get_ad_accounts`: currency, `is_ads_mcp_enabled`, `is_queryable` | T1 `account.currency`. `no_synced_ads` sets `moshi_only` |
-| 2 account level: `timezone_name` | T1 `account.timezone` |
-| 3 campaign level | T1 campaign rows |
-| 4 ad set level | T1 ad set rows, with settings on ACTIVE ad sets only |
-| 5 ad structure: ad counts, top ads | T1 `adsOverMaxAds`. T3 picks the top ads |
-| 6 daily rows, Moshi ads and the top 3 | T2 and T3 |
-| 7 comparison launches | T4 finds them and T5 reads each one |
-| 8 activity log | None in v1. Meta changes show only as significant edits |
-| 9 anomaly signal | None in v1 |
-| The Moshi-ads list, which Moshi removed | The tree's `owner` labels and `moshiFlowId`. `list_flows` lists the flows themselves |
+|1 `ads_get_ad_accounts`: currency, `is_ads_mcp_enabled`, `is_queryable`|T1 `account.currency`. `no_synced_ads` sets `moshi_only`|
+|2 account level: `timezone_name`|T1 `account.timezone`|
+|3 campaign level|T1 campaign rows|
+|4 ad set level|T1 ad set rows, with settings on ACTIVE ad sets only|
+|5 ad structure: ad counts, top ads|T1 `adsOverMaxAds`. T3 picks the top ads|
+|6 daily rows, Moshi ads and the top 3|T2 and T3|
+|7 comparison launches|T4 finds them and T5 reads each one|
+|8 activity log|None in v1. Meta changes show only as significant edits|
+|9 anomaly signal|None in v1|
+|The Moshi-ads list, which Moshi removed|The tree's `owner` labels and `moshiFlowId`. `list_flows` lists the flows themselves|
 
 ## Limits
 

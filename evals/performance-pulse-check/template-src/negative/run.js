@@ -1,6 +1,6 @@
 // Runs every negative DATA file, and every fixture's gold (fixtures/*/expected-data.json), through check.js. Fails when an expected
 // banner line, rendered string or HTML string is missing, when a gold shows a banner, and when the shipped template is over 122,880
-// bytes.
+// bytes. Also checks the shipped no-data placeholder and the sample DATA.
 // Usage: node template-src/negative/run.js (from evals/performance-pulse-check), or from any directory.
 const { execFileSync } = require('child_process'), path = require('path'), fs = require('fs');
 const check = path.join(__dirname, '..', 'check.js');
@@ -257,8 +257,24 @@ for (const [file, want] of Object.entries(EXPECT)) {
   if (bad) failed++;
   console.log(`${bad ? 'FAIL' : 'ok  '} ${file.replace('../../', '')}: ${bad ? (miss.length ? 'missing ' + miss.join(' | ') : 'unexpected ' + banner) : banner}`);
 }
+// The shipped template carries no data: its last script is the placeholder SKILL.md step 9 tells the skill to replace, and opened
+// as is it shows the no-data banner. The sample DATA (build.js --sample) still renders whole.
+const PH = 'const DATA = null;', skill = path.join(__dirname, '../../../../plugins/moshi/skills/performance-pulse-check');
+const shipped = require('../template-md').read(path.join(skill, 'assets/pulse-check.template.md'));
+const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pulse-'));
+const bannerOf = src => { const f = path.join(tmp, 'data.js'); fs.writeFileSync(f, src);
+  return execFileSync('node', [check, f], { encoding: 'utf8' }).match(/^banner: (.*)$/m)[1]; };
+for (const [ok, name] of [
+  [shipped.includes(`<script>\n${PH}\n</script>\n</body>`) && fs.readFileSync(path.join(skill, 'SKILL.md'), 'utf8').includes('`' + PH + '`'),
+    `pulse-check ships ${PH}, the line SKILL.md step 9 replaces`],
+  [bannerOf(PH) === 'Check 0: no data yet: the performance-pulse-check skill fills this template', 'the placeholder shows the no-data banner'],
+  [bannerOf(require('../sample')) === 'none', 'the sample DATA renders with no banner']]) {
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
+}
+fs.rmSync(tmp, { recursive: true });
 // The design spec's size line: a host that must re-emit the template whole can do it in one artifact.
-const size = Buffer.byteLength(require('../template-md').read(path.join(__dirname, '../../../../plugins/moshi/skills/performance-pulse-check/assets/pulse-check.template.md')));
+const size = Buffer.byteLength(shipped);
 if (size > 122880) failed++;
 console.log(`${size > 122880 ? 'FAIL' : 'ok  '} pulse-check page: ${size.toLocaleString('en-US')} of 122,880 bytes`);
 console.log(failed ? `${failed} negative test(s) failed` : 'all negative tests passed');

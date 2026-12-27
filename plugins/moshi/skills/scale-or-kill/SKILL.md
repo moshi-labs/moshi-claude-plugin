@@ -53,10 +53,10 @@ in Ads Manager.
      floor stops one lucky sale on $10 of spend from reading as a winner.
    - Otherwise **test**.
 
-   | k | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 15 | 20 | 25 | 30 | 40 |
+   |k|0|1|2|3|4|5|6|8|10|15|20|25|30|40|
    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-   | SCALE[k] | — | 0.29 | 0.81 | 1.42 | 2.08 | 2.79 | 3.52 | 5.04 | 6.62 | 10.72 | 14.95 | 19.28 | 23.67 | 32.59 |
-   | KILL[k] | 1.35 | 3.13 | 4.62 | 6.01 | 7.34 | 8.64 | 9.91 | 12.39 | 14.81 | 20.71 | 26.47 | 32.15 | 37.76 | 48.84 |
+   |SCALE[k]|—|0.29|0.81|1.42|2.08|2.79|3.52|5.04|6.62|10.72|14.95|19.28|23.67|32.59|
+   |KILL[k]|1.35|3.13|4.62|6.01|7.34|8.64|9.91|12.39|14.81|20.71|26.47|32.15|37.76|48.84|
 
    For a `k` between the columns, or above 40, use `k + 0.7 ∓ 1.28·√(k + 0.5)` (minus for SCALE,
    plus for KILL). The full table for every `k` from 0 to 40 is in
@@ -92,7 +92,7 @@ in Ads Manager.
      `get_ad_performance` for thread-proven orders. Never add those to Meta's purchases.
 
 6. **Render.** Copy the HTML in `assets/scale-or-kill.template.md` and replace only the
-   `const DATA = {...};` block. If you can write files, write the fenced HTML to an `.html` file
+   `const DATA = null;` line with your `const DATA = {...};` block. If you can write files, write the fenced HTML to an `.html` file
    and edit that. The page draws both charts with Apache ECharts 5.5.0, loaded from cdnjs, with linked hover,
    click-to-select, zoom on the spend axis and box-select. It computes the zones, groups, curves, tiles and action table from the raw ad
    rows. Don't pre-compute them into DATA. Deliver the whole page
